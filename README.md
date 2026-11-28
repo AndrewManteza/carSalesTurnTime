@@ -8,13 +8,13 @@ A human-in-the-loop fraud investigation assistant that prioritizes suspicious tr
 
 ## Why This Project
 
-| Impact area | What FairGuard AI does | Why it matters |
-|---|---|---|
-| Financial protection | Scores transactions and prioritizes cases for investigation | Helps investigators focus on potentially costly fraud |
-| Operational efficiency | Gathers transaction evidence and drafts investigation reports for review | Reduces repetitive research and documentation work |
-| Customer experience | Analyzes the false-alert trade-off at different thresholds | Fewer legitimate transactions incorrectly flagged |
-| Fairness assessment | Compares false-positive and false-negative rates across groups | Makes disparities visible instead of hiding them behind overall accuracy |
-| Accountability | Logs scores, explanations, drafts, and reviewer decisions | Lets reviewers verify how conclusions were reached |
+| Impact area            | What FairGuard AI does                                                   | Why it matters                                                           |
+| ---------------------- | ------------------------------------------------------------------------ | ------------------------------------------------------------------------ |
+| Financial protection   | Scores transactions and prioritizes cases for investigation              | Helps investigators focus on potentially costly fraud                    |
+| Operational efficiency | Gathers transaction evidence and drafts investigation reports for review | Reduces repetitive research and documentation work                       |
+| Customer experience    | Analyzes the false-alert trade-off at different thresholds               | Fewer legitimate transactions incorrectly flagged                        |
+| Fairness assessment    | Compares false-positive and false-negative rates across groups           | Makes disparities visible instead of hiding them behind overall accuracy |
+| Accountability         | Logs scores, explanations, drafts, and reviewer decisions                | Lets reviewers verify how conclusions were reached                       |
 
 **Design principle:** the system *assists* investigators. It ranks and explains; a human decides.
 
@@ -38,24 +38,24 @@ A human-in-the-loop fraud investigation assistant that prioritizes suspicious tr
                                       Audit log (CSV / SQLite)
 ```
 
-| Component | Role |
-|---|---|
-| Feature pipeline | Cleans data; builds amount, hour, distance, merchant category, age features |
-| Detection model | Logistic regression baseline + XGBoost; time-based train/test split |
-| Case queue | Ranks flagged transactions by risk score × amount (expected-loss proxy) |
-| Explanations | SHAP top contributing factors for each flagged case |
-| Report drafter | Fills an evidence-based template; LLM polish is optional, and every claim cites a transaction ID |
-| Fairness monitor | Group-sliced false-positive rate, false-negative rate, and flag rate |
-| Audit log | Case ID, timestamp, score, factors, draft, reviewer decision |
+| Component        | Role                                                                                             |
+| ---------------- | ------------------------------------------------------------------------------------------------ |
+| Feature pipeline | Cleans data; builds amount, hour, distance, merchant category, age features                      |
+| Detection model  | Logistic regression baseline + XGBoost; time-based train/test split                              |
+| Case queue       | Ranks flagged transactions by risk score × amount (expected-loss proxy)                         |
+| Explanations     | SHAP top contributing factors for each flagged case                                              |
+| Report drafter   | Fills an evidence-based template; LLM polish is optional, and every claim cites a transaction ID |
+| Fairness monitor | Group-sliced false-positive rate, false-negative rate, and flag rate                             |
+| Audit log        | Case ID, timestamp, score, factors, draft, reviewer decision                                     |
 
 ---
 
 ## Data
 
-| Dataset | Use |
-|---|---|
+| Dataset                                      | Use                                                                 |
+| -------------------------------------------- | ------------------------------------------------------------------- |
 | Sparkov synthetic credit card fraud (Kaggle) | Primary: includes gender and date of birth, enabling group analysis |
-| IEEE-CIS / ULB (Kaggle) | Optional benchmarks (limited or no demographics) |
+| IEEE-CIS / ULB (Kaggle)                      | Optional benchmarks (limited or no demographics)                    |
 
 Datasets are not committed to this repo. See `data/README.md` for download steps. Check each dataset's license on Kaggle and cite accordingly.
 
@@ -95,17 +95,17 @@ fairguard-ai/
 
 ## Two-Week Plan
 
-| Days | Focus |
-|---|---|
-| 1–2 | Setup, data exploration, features, time-based split |
-| 3 | Baseline and XGBoost models, evaluation |
-| 4 | Fairness analysis with Fairlearn |
-| 5 | Case ranking and threshold trade-off analysis |
-| 8 | SHAP explanations |
-| 9 | Evidence gathering and report drafting |
-| 10 | Audit log |
-| 11–12 | System design doc, slides, optional Streamlit page |
-| 13–14 | Rehearsal and buffer |
+| Days   | Focus                                               |
+| ------ | --------------------------------------------------- |
+| 1–2   | Setup, data exploration, features, time-based split |
+| 3      | Baseline and XGBoost models, evaluation             |
+| 4      | Fairness analysis with Fairlearn                    |
+| 5      | Case ranking and threshold trade-off analysis       |
+| 8      | SHAP explanations                                   |
+| 9      | Evidence gathering and report drafting              |
+| 10     | Audit log                                           |
+| 11–12 | System design doc, slides, optional Streamlit page  |
+| 13–14 | Rehearsal and buffer                                |
 
 ---
 
