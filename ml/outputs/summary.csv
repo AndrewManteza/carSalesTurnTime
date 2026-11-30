@@ -1,0 +1,5 @@
+split,model,MAE_days,MedAE_days,R2_days,flag_rate_gt7d
+time,baseline,2.229,2.6,-398.774,0.002
+time,linear_regression,2.146,2.018,-326.812,0.0
+random,baseline,1.624,1.0,-0.067,0.0
+random,linear_regression,1.72,1.147,0.001,0.0

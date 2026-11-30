@@ -1,0 +1,798 @@
+,coef_log_days
+model__vehicle_model_Peugeot,-0.768363823817271
+model__vehicle_model_Citroen,-0.6972628087702631
+model__vehicle_model_Opel Vivaro-e,-0.6598906627791877
+model__vehicle_model_Citroen Berlingo,-0.6452788610684491
+model__vehicle_model_Ford,-0.6178776548400434
+model__vehicle_model_Renault Megane,-0.6106991641789795
+model__vehicle_model_Citroen C3,-0.602691174962031
+model__vehicle_model_Peugeot 2008,-0.5820265752016416
+model__vehicle_model_Mercedes-Benz GLE 450,-0.5796181401955609
+model__vehicle_model_Renault Master,-0.5779853227731427
+model__vehicle_model_Citroen C4,-0.5641863140646566
+model__vehicle_model_Fiat,-0.5617633327871573
+model__vehicle_model_Mercedes-Benz GLC 450,-0.5611786193685899
+model__vehicle_model_Peugeot 208,-0.5598876382778131
+model__vehicle_model_Mercedes-Benz E 450,-0.559728291362846
+model__vehicle_model_Mercedes-Benz E 400,-0.5429228475250585
+model__vehicle_model_Mazda CX-60,-0.5381223646476017
+model__vehicle_model_Renault Kangoo E-TECH,-0.5374623917311033
+model__vehicle_model_Renault Clio,-0.533969221082178
+model__vehicle_model_Nissan Juke,-0.5324105455261202
+model__vehicle_model_Mercedes-Benz X 250,-0.5267065664155821
+model__vehicle_model_Fiat 500,-0.5256005061945199
+model__vehicle_model_Nissan Qashqai,-0.5201716592850639
+model__vehicle_model_Mazda CX-30,-0.5196798799745355
+model__vehicle_model_Fiat 500C,-0.5164893743210647
+model__vehicle_model_Mercedes-Benz GLA 220,-0.5157618554667688
+model__vehicle_model_Renault Trafic,-0.5104638797372634
+model__vehicle_model_Citroen C3 Aircross,-0.5086164333142623
+model__vehicle_model_Peugeot 3008,-0.49969088000051637
+model__vehicle_model_MINI Countryman C,-0.4955890493028692
+model__vehicle_model_Mercedes-Benz GLS 450,-0.49312624078846257
+model__vehicle_model_Skoda Kamiq,-0.4900649593272578
+model__vehicle_model_Ford Fiesta,-0.4858289044188556
+model__vehicle_model_Mazda 6e,-0.4853333403503591
+model__vehicle_model_Renault Symbioz,-0.48412932946910164
+model__vehicle_model_Ford EcoSport,-0.4839834429808832
+model__vehicle_model_Mercedes-Benz GLS 350,-0.4768029428034812
+model__vehicle_model_BMW X7 M,-0.4654334131592633
+model__vehicle_model_Ford E-Transit,-0.4643661135496409
+model__vehicle_model_Mercedes-Benz G 350,-0.46412553156641984
+model__vehicle_model_Mercedes-Benz GLE 300,-0.46306335704267737
+model__vehicle_model_Mazda CX-5,-0.4622862684161096
+model__vehicle_model_Renault Twingo,-0.4594168196491575
+model__vehicle_model_Mazda CX-80,-0.45819791138971117
+model__vehicle_model_Renault Captur,-0.45535756486436835
+model__vehicle_model_Nissan X-Trail,-0.45373702932092125
+model__vehicle_model_MINI Cooper S Clubman,-0.4510927392688372
+model__vehicle_model_Mazda 3,-0.448606294430351
+model__vehicle_model_Mercedes-Benz Marco Polo,-0.4473324793513336
+model__vehicle_model_Mercedes-Benz CLS 400,-0.43492220950445076
+model__vehicle_model_Mercedes-Benz G 400,-0.4345035116542077
+model__vehicle_model_Renault Rafale,-0.431847070588224
+model__vehicle_model_Mitsubishi Eclipse,-0.4304365547117991
+model__vehicle_model_Peugeot 308,-0.43031540285061576
+model__vehicle_model_Renault Grand Scenic,-0.4229727937479751
+model__vehicle_model_Renault Talisman,-0.41885780079281876
+model__vehicle_model_Ford Focus,-0.41553607967484485
+model__vehicle_model_Citroen C5 Aircross,-0.41470069231151574
+model__vehicle_model_Volvo XC40,-0.41429451256196437
+model__vehicle_model_Nissan Townstar,-0.41057025402300973
+model__vehicle_model_Fiat Ducato,-0.40679892856414995
+model__vehicle_model_Mercedes-Benz GLE 250,-0.4063693861792165
+model__vehicle_model_Renault Kadjar,-0.40492501923018626
+model__vehicle_model_Mercedes-Benz,-0.4014876734470645
+model__vehicle_model_Opel Vivaro,-0.4008839672642977
+model__vehicle_model_Ford Kuga,-0.3998540521824838
+model__vehicle_model_Mazda 2,-0.3985104227046466
+model__vehicle_model_Mercedes-Benz GLS 63 AMG,-0.39479099205458346
+model__vehicle_model_Ford Puma,-0.3913207803432483
+model__vehicle_model_GWM ORA 03,-0.38627516610065643
+model__vehicle_model_Volkswagen T6.1 Multivan,-0.38560743414866383
+model__vehicle_model_Renault,-0.38531248060367995
+model__vehicle_model_MINI Cooper C,-0.38436451228040736
+model__vehicle_model_Mercedes-Benz E 200,-0.3819432737019177
+model__vehicle_model_Mercedes-Benz GLE 580,-0.38169975709934945
+model__vehicle_model_Volkswagen T7 Multivan,-0.3769006718479218
+model__vehicle_model_smart forTwo,-0.37505891886961834
+model__vehicle_model_Mercedes-Benz E 53 AMG,-0.373555254628961
+model__vehicle_model_Fiat 500e,-0.3730034261290153
+model__vehicle_model_BMW 223,-0.3707735327726155
+model__vehicle_model_Mercedes-Benz G 500,-0.3703437506835834
+model__vehicle_model_Volkswagen T7 California,-0.3695761433056555
+model__vehicle_model_Mercedes-Benz GLS 400,-0.36844387303483844
+model__vehicle_model_Dodge Durango,-0.36717708585070347
+model__vehicle_model_MINI Cooper E,-0.36301734887390896
+model__vehicle_model_Nissan Primastar,-0.3592991841508992
+model__vehicle_model_Renault Scenic,-0.3570098274508384
+model__vehicle_model_Mercedes-Benz GLA 180,-0.3554864767506799
+model__vehicle_model_Mazda CX-3,-0.3542508223839806
+model__vehicle_model_MINI Cooper Clubman,-0.35310435115067074
+model__vehicle_model_Opel Cascada,-0.3513538850643718
+model__vehicle_model_Opel Grandland X,-0.3487479902650608
+model__vehicle_model_Volkswagen T6 Multivan,-0.3469202692432096
+model__vehicle_model_Fiat Panda,-0.34682318789658634
+model__vehicle_model_SEAT Arona,-0.346064055145458
+model__vehicle_model_MINI Cooper S Countryman,-0.3459692578565246
+model__vehicle_model_Nissan Micra,-0.34549957724469255
+model__vehicle_model_Nissan NV300,-0.3438980369580771
+model__vehicle_model_Mercedes-Benz GLA 200,-0.341760484151871
+model__vehicle_model_Ford Grand Tourneo,-0.34005682827569383
+model__vehicle_model_Mercedes-Benz GLE 400,-0.3394070570032469
+model__vehicle_model_Mercedes-Benz EQB 350,-0.3393988747701988
+model__vehicle_model_Peugeot e-2008,-0.3371456479501981
+model__vehicle_model_Renault Megane E-Tech,-0.3337722657294919
+model__vehicle_model_Porsche Cayenne,-0.3293579603810196
+model__vehicle_model_Citroen Jumpy,-0.3293552629047297
+model__vehicle_model_Opel Frontera,-0.328631862275906
+model__vehicle_model_Porsche 992,-0.3284720530008014
+model__vehicle_model_Fiat 500X,-0.32831527929184967
+model__vehicle_model_BMW 240,-0.3271711835895776
+model__vehicle_model_Mercedes-Benz GLE 500,-0.32700805400617206
+model__vehicle_model_Renault Express,-0.3268025439685985
+model__vehicle_model_Citroen Jumper,-0.32617150150712354
+model__vehicle_model_Opel Mokka X,-0.32514864567619756
+model__vehicle_model_Opel Combo Life,-0.32246073085676646
+model__vehicle_model_Mazda 6,-0.32206456739616024
+model__vehicle_model_Mercedes-Benz E 250,-0.32143032876307326
+model__vehicle_model_Fiat Tipo,-0.31741871869475413
+model__vehicle_model_SEAT Ateca,-0.31639264299486675
+model__vehicle_model_Mercedes-Benz GLC 43 AMG,-0.31192862772187413
+model__vehicle_model_Opel Grandland,-0.30825079872616973
+model__vehicle_model_Ford Transit,-0.3066569109600504
+model__vehicle_model_MINI One Clubman,-0.3065404812272859
+model__vehicle_model_BMW 235,-0.3061448133075048
+model__vehicle_model_Ford Tourneo Connect,-0.305029782391851
+model__vehicle_model_Citroen C4 Cactus,-0.3041768800820257
+model__vehicle_model_Volkswagen ID. Buzz,-0.30300612733790583
+model__vehicle_model_Mercedes-Benz E 350,-0.3019525950826399
+model__vehicle_model_Mercedes-Benz Vito,-0.3006819968090592
+model__vehicle_model_Volkswagen T7 Caravelle,-0.30063278048542563
+model__vehicle_model_Ford Transit Custom,-0.3002253651559832
+model__vehicle_model_Dodge Charger,-0.299596708101496
+model__vehicle_model_Ford Mustang,-0.2994117059830004
+model__vehicle_model_Abarth 595C,-0.2992918909294752
+model__vehicle_model_Mazda CX-6e,-0.2985351802337799
+model__vehicle_model_Abarth 595 Competizione,-0.2976545217918325
+model__vehicle_model_Fiat Grande Panda,-0.2973388632155655
+model__vehicle_model_MINI Cooper Cabrio,-0.29666164653344007
+model__vehicle_model_Mercedes-Benz GLC 300,-0.29654460036629876
+model__vehicle_model_Opel Movano,-0.292359048555808
+model__vehicle_model_Peugeot 5008,-0.29234333043373434
+model__vehicle_model_Fiat 600,-0.2917568225568543
+model__vehicle_model_Opel Crossland,-0.28975120855589476
+model__vehicle_model_Mercedes-Benz EQV 300,-0.28873926659474314
+model__vehicle_model_Opel Karl,-0.28711433350118204
+model__vehicle_model_Porsche Macan,-0.2866825985190437
+model__vehicle_model_Ford Grand C-Max,-0.2860304143367304
+model__vehicle_model_Mercedes-Benz GLC 250,-0.2859999026555875
+model__vehicle_model_Ford C-Max,-0.28551262286397194
+model__vehicle_model_Opel Insignia,-0.285210915053887
+model__vehicle_model_Opel Crossland X,-0.2842952104070906
+model__vehicle_model_Mazda MX-5,-0.2842681984407547
+model__vehicle_model_Genesis G70,-0.2841837743123069
+model__vehicle_model_Genesis GV70,-0.2840150162210144
+model__vehicle_model_Citroen C4 Picasso,-0.2827183233386074
+model__vehicle_model_Fiat New Panda,-0.2826381316205382
+model__vehicle_model_Mercedes-Benz G 63 AMG,-0.2810171314612011
+model__vehicle_model_Ford Puma Gen-E,-0.2807859542184539
+model__vehicle_model_Ford Tourneo Custom,-0.2790944365550596
+model__vehicle_model_Abarth 500,-0.2787791256893766
+model__vehicle_model_Mercedes-Benz CLE 53 AMG,-0.27834833622480665
+model__vehicle_model_Mercedes-Benz G,-0.2770311372966144
+model__vehicle_model_Volkswagen Sonstige,-0.2753976385401069
+model__vehicle_model_Ford Galaxy,-0.27500027249593884
+model__vehicle_model_SEAT Ibiza,-0.27484200209918364
+model__vehicle_model_Volkswagen T6.1 California,-0.2740245685871007
+model__vehicle_model_Dodge Challenger,-0.2731872102459818
+model__vehicle_model_Ford Ranger,-0.27315277979407715
+model__vehicle_model_Mercedes-Benz E 63 AMG,-0.2731204944585905
+model__vehicle_model_Fiat Ulysse,-0.2723917798174844
+model__vehicle_model_Mercedes-Benz GLE 350,-0.27183023918773763
+model__vehicle_model_Fiat Doblo,-0.27079489140040897
+model__vehicle_model_Ora Funky Cat,-0.26942341046363427
+model__vehicle_model_Volkswagen ID.5,-0.2692961786459501
+model__vehicle_model_BMW 230,-0.2675295075995997
+model__vehicle_model_Volkswagen Amarok,-0.26748779901179104
+model__vehicle_model_Volkswagen Beetle,-0.2634235054266921
+model__vehicle_model_Renault Espace,-0.2599961176788229
+model__vehicle_model_Mercedes-Benz SL 63 AMG,-0.25961117694630514
+model__vehicle_model_Ford Tourneo Courier,-0.2585396705816257
+model__vehicle_model_Opel Adam,-0.25762579077473596
+model__vehicle_model_BMW 750,-0.254612359789198
+model__vehicle_model_BMW X4 M,-0.25355922442949497
+model__vehicle_model_Ford Transit Connect,-0.25291214923889715
+model__vehicle_model_Volkswagen Arteon,-0.25205804378364793
+model__vehicle_model_MINI Cooper D Countryman,-0.2491238260765973
+model__vehicle_model_Mercedes-Benz CLS 450,-0.2464508167049058
+model__vehicle_model_Mercedes-Benz CLS 53 AMG,-0.24592709913629285
+model__vehicle_model_MINI Cooper Countryman,-0.24555669189296025
+model__vehicle_model_Peugeot e-208,-0.24490356511146852
+model__vehicle_model_Mercedes-Benz GLB 180,-0.24394897694579581
+model__vehicle_model_Mercedes-Benz A 35 AMG,-0.2438353716116172
+model__vehicle_model_BMW 760,-0.24289121785753487
+model__vehicle_model_Opel,-0.24227414474655498
+model__vehicle_model_Chevrolet Camaro,-0.24057196233961153
+model__vehicle_model_BMW 435,-0.2394223220563565
+model__vehicle_model_Porsche 911,-0.23839965669484456
+model__vehicle_model_Citroen C5 X,-0.23744825510722462
+model__vehicle_model_Fiat 124 Spider,-0.23701262546710633
+model__vehicle_model_Porsche 991,-0.23640773362612585
+model__vehicle_model_Ford Transit Courier,-0.23499252624327052
+model__vehicle_model_KGM / SsangYong Rexton,-0.2349083008928634
+model__vehicle_model_Volkswagen Passat Alltrack,-0.23479780828635677
+model__vehicle_model_Skoda Enyaq,-0.23475274872057098
+model__vehicle_model_Andere Andere,-0.23378722537564817
+model__vehicle_model_Chrysler Pacifica,-0.23297018380299264
+model__vehicle_model_Opel Zafira Tourer,-0.22928636433734817
+model__vehicle_model_Opel Combo,-0.2289977838383109
+model__vehicle_model_Ford Mondeo,-0.22704536905549008
+model__vehicle_model_Volkswagen ID.7,-0.22614341231461327
+model__vehicle_model_Opel Mokka,-0.22491509906292873
+model__vehicle_model_BMW X6 M,-0.22464252091139242
+model__vehicle_model_Mercedes-Benz GLC 400,-0.2240221829373031
+model__vehicle_model_KGM / SsangYong Musso,-0.2231477399681985
+model__vehicle_model_Peugeot Expert,-0.21896717855485842
+model__vehicle_model_Mercedes-Benz B 180,-0.21883039642116822
+model__vehicle_model_Mercedes-Benz S 400,-0.211729102614662
+model__vehicle_model_Renault Kangoo,-0.2114087250255781
+model__vehicle_model_Volkswagen Grand California,-0.21063185116174868
+model__vehicle_model_Porsche Panamera,-0.20977974111036637
+model__vehicle_model_BMW 740,-0.20953891321519283
+model__vehicle_model_Mercedes-Benz EQA 300,-0.2089234320087496
+model__vehicle_model_Mazda MX-30,-0.20613356158094298
+model__vehicle_model_Opel Astra,-0.20482422435640396
+model__vehicle_model_BMW 640,-0.20418309336543913
+model__vehicle_model_Mercedes-Benz GLC 220,-0.20252641948772035
+model__vehicle_model_Fiat Scudo,-0.20195070282111308
+model__vehicle_model_Ford F 150,-0.20076224282805677
+model__vehicle_model_Skoda Superb,-0.200546178229985
+model__vehicle_model_Dodge RAM,-0.20042984901674257
+model__vehicle_model_Volkswagen T6 California,-0.20020622120645343
+model__vehicle_model_Volkswagen,-0.19995647144525264
+model__vehicle_model_Volkswagen Golf Sportsvan,-0.1973132640303888
+model__vehicle_model_Porsche Taycan,-0.19698021509177915
+model__vehicle_model_Volkswagen Sharan,-0.19288471231008303
+model__vehicle_model_Mercedes-Benz GLE 53 AMG,-0.1917140867315209
+model__vehicle_model_MINI Cooper S,-0.19118682010142488
+model__vehicle_model_BMW 540,-0.19114398570651406
+model__vehicle_model_Renault Arkana,-0.19086800576901974
+model__vehicle_model_MINI Cooper D Clubman,-0.18953197713282843
+model__vehicle_model_Mercedes-Benz EQS SUV,-0.1884338053445518
+model__vehicle_model_BMW M8,-0.18809797430979994
+model__vehicle_model_Ford Ranger Raptor,-0.18807018773956236
+model__vehicle_model_Mercedes-Benz GLC 63 AMG,-0.18769794129779752
+model__vehicle_model_Mercedes-Benz S 500,-0.18743459027863843
+model__vehicle_model_Peugeot Partner,-0.1862369872265496
+model__vehicle_model_Renault ZOE,-0.18502903997702297
+model__vehicle_model_Ford Tourneo,-0.18332156500977387
+model__vehicle_model_Porsche Boxster,-0.18199525036214984
+model__vehicle_model_Mercedes-Benz CLS 350,-0.18161931439831747
+model__vehicle_model_BMW M850,-0.18032296090491162
+model__vehicle_model_MINI John Cooper Works Clubman,-0.17797778333593176
+model__vehicle_model_Ford S-Max,-0.17768971725842075
+model__vehicle_model_BMW 220,-0.17676793004275904
+model__vehicle_model_Skoda Scala,-0.17650675187078332
+model__vehicle_model_Renault Austral,-0.17621297062999938
+model__vehicle_model_Renault R 5,-0.17605430670978398
+model__vehicle_model_Volkswagen T6 Caravelle,-0.17545310518021337
+model__vehicle_model_Peugeot 108,-0.17494306928860814
+model__vehicle_model_BYD Dolphin Surf,-0.1732715131667146
+model__vehicle_model_Volkswagen ID.3,-0.17014077720284165
+model__vehicle_model_Mercedes-Benz B 200,-0.16590333886916578
+model__vehicle_model_Mercedes-Benz A 180,-0.16562503848109172
+model__vehicle_model_Opel Zafira,-0.1629656113146262
+model__vehicle_model_Mercedes-Benz GLE 43 AMG,-0.1629597007989579
+model__vehicle_model_Mercedes-Benz EQA,-0.16232519718421323
+model__vehicle_model_Volkswagen T6.1 Caravelle,-0.16152787805991992
+model__vehicle_model_Honda ZR-V,-0.15866151179895702
+model__vehicle_model_Mercedes-Benz A 160,-0.15607092606571837
+model__vehicle_model_Mercedes-Benz S 560,-0.15487766334874647
+model__vehicle_model_Volvo XC60,-0.1540331547918941
+model__vehicle_model_Mercedes-Benz GLA 35 AMG,-0.15244049615489982
+model__vehicle_model_Volkswagen Tayron,-0.15116452907385278
+model__vehicle_model_Volkswagen Crafter,-0.1472799939494524
+model__vehicle_model_Mitsubishi Grandis,-0.1463831379587494
+model__vehicle_model_Mercedes-Benz GLC 350,-0.14444921160102436
+model__vehicle_model_Nissan Ariya,-0.1443024691350136
+model__vehicle_model_Volkswagen Golf GTD,-0.14414839496946985
+model__vehicle_model_Ford Mustang Mach-E,-0.14385770327444283
+model__vehicle_model_Nissan Navara,-0.13910711819091542
+model__vehicle_model_BMW X7,-0.13813250610335054
+model__vehicle_model_BMW 730,-0.13647681025840555
+model__vehicle_model_Volkswagen Polo GTI,-0.13584364581606373
+model__vehicle_model_Ineos Grenadier,-0.13381651605322145
+model__vehicle_model_BYD Dolphin,-0.13309910074751588
+model__vehicle_model_Opel Zafira Life,-0.1305640391955395
+model__vehicle_model_Mercedes-Benz S 450,-0.1268553154774486
+model__vehicle_model_Alfa Romeo Tonale,-0.1256299783006273
+model__vehicle_model_Mercedes-Benz EQB 300,-0.12334500127778139
+model__vehicle_model_BMW 340,-0.12176789185426733
+model__vehicle_model_Mitsubishi L200,-0.12070375910802877
+model__vehicle_model_Fiat 600e,-0.11901830534263191
+model__vehicle_model_Skoda Elroq,-0.11792995207821654
+model__vehicle_model_Mercedes-Benz E 220,-0.11782656127820243
+model__vehicle_model_Renault Koleos,-0.11737658162742323
+model__vehicle_model_Mercedes-Benz EQT,-0.11547904868373533
+model__vehicle_model_Mercedes-Benz G 580,-0.11539075358496138
+model__vehicle_model_Volkswagen Golf R,-0.1115630194376749
+model__vehicle_model_Suzuki Across,-0.10969826222208567
+model__vehicle_model_MINI Cooper SE Countryman,-0.10884735562707075
+model__vehicle_model_Polestar 3,-0.1080444479722257
+model__vehicle_model_Suzuki Swace,-0.10608767900905834
+model__vehicle_model_Mercedes-Benz G 450,-0.10608027418676139
+model__vehicle_model_Peugeot 408,-0.10376176697936694
+model__vehicle_model_Ford Edge,-0.10267478749400692
+model__vehicle_model_Skoda Fabia,-0.09899617148986466
+model__vehicle_model_Mercedes-Benz S 350,-0.097049334413537
+model__vehicle_model_Mercedes-Benz A 45 AMG,-0.09500770343283325
+model__vehicle_model_Mercedes-Benz GLB 200,-0.09477466338127322
+model__vehicle_model_Mitsubishi Space Star,-0.09328223471783442
+model__vehicle_model_Mitsubishi Colt,-0.09190413075205248
+model__vehicle_model_Volkswagen Passat Variant,-0.09168651000969916
+model__vehicle_model_Mitsubishi Outlander,-0.09133947569184127
+model__vehicle_model_Fiat 500L,-0.0896039219883464
+model__vehicle_model_Mercedes-Benz V 250,-0.08942737960022226
+model__vehicle_model_Citroën Sonstige,-0.08910695712677333
+model__vehicle_model_BMW 225,-0.08718970313079831
+model__vehicle_model_Abarth 124 Spider,-0.08715728713759383
+model__vehicle_model_BMW X3 M,-0.08673414120155389
+model__vehicle_model_Fiat Qubo,-0.08627378559645651
+model__vehicle_model_KGM / SsangYong Torres,-0.08556749209543944
+model__vehicle_model_BMW 630,-0.08554599986157109
+model__vehicle_model_BMW Z4 M,-0.08520141297095606
+model__vehicle_model_MINI Cooper,-0.08489488963265635
+model__vehicle_model_Skoda Kodiaq,-0.08338930985536923
+model__vehicle_model_Toyota C-HR,-0.08338286204536728
+model__vehicle_model_BMW X5 M,-0.08337788806290138
+model__vehicle_model_Mercedes-Benz V,-0.08267875454172928
+model__vehicle_model_Skoda Karoq,-0.08002733070717544
+model__vehicle_model_Nissan Leaf,-0.07980967939097794
+model__vehicle_model_Mercedes-Benz Citan,-0.07949138323460313
+model__vehicle_model_Mercedes-Benz V 300,-0.07839848371954593
+model__vehicle_model_Mitsubishi Eclipse Cross,-0.07827864830420879
+model__vehicle_model_BMW 440,-0.0751948705182064
+model__vehicle_model_BMW i8,-0.07508563638663453
+model__vehicle_model_SEAT Alhambra,-0.07493051992334124
+model__vehicle_model_BMW 745,-0.07427735871812666
+model__vehicle_model_Volkswagen Caddy,-0.07400090033200565
+model__vehicle_model_Skoda Rapid/Spaceback,-0.0725137933158393
+model__vehicle_model_Subaru Solterra,-0.07055845428877847
+model__vehicle_model_Mercedes-Benz SL 43 AMG,-0.07036786698655313
+model__vehicle_model_Alfa Romeo Stelvio,-0.06899490467974073
+model__vehicle_model_BMW 123,-0.06769609196283659
+model__vehicle_model_MINI Cooper S Cabrio,-0.06706003941269037
+model__vehicle_model_Ford Capri,-0.06549050597606718
+model__vehicle_model_Alpine A110,-0.0645393523483207
+model__vehicle_model_Porsche Cayman,-0.06362906910891582
+model__vehicle_model_Peugeot 508,-0.06320015386729905
+model__vehicle_model_BMW 140,-0.06296130763563783
+model__vehicle_model_Alfa Romeo Giulia,-0.06149582780342155
+model__vehicle_model_Opel Mokka-E,-0.05971172427878173
+model__vehicle_model_Opel Corsa,-0.056484618978991284
+model__vehicle_model_Toyota RAV4,-0.05601900495211728
+model__vehicle_model_Skoda Citigo,-0.054346274298587814
+model__vehicle_model_BMW 840,-0.051409080642331115
+model__vehicle_model_Ford Sonstige,-0.05118737014716279
+model__vehicle_model_BYD Atto 2,-0.05076838436495979
+model__vehicle_model_Renault R 4,-0.05075966918767384
+model__vehicle_model_Volkswagen Taigo,-0.04885568508538072
+model__vehicle_model_Ford Explorer,-0.046995523375781494
+model__vehicle_model_BMW X2 M,-0.04577369039204877
+model__vehicle_model_Dacia Logan,-0.04557013932347323
+model__vehicle_model_Ford Bronco,-0.04543704959214367
+model__vehicle_model_Mercedes-Benz S 63 AMG,-0.04542624765263323
+model__vehicle_model_Volkswagen Tiguan Allspace,-0.045076156803534724
+model__vehicle_model_Skoda Yeti,-0.04230367677411763
+model__vehicle_model_Mercedes-Benz E 43 AMG,-0.04139432265601286
+model__vehicle_model_MINI John Cooper Works Countryman,-0.04043882808084196
+model__vehicle_model_BMW X6,-0.039195993889430104
+model__vehicle_model_Fiat Sonstige,-0.03877616775887967
+model__vehicle_model_Mercedes-Benz EQE 300,-0.03818824942135454
+model__vehicle_model_BMW 518,-0.03600890837164792
+model__vehicle_model_Toyota Yaris Cross,-0.03460163980993358
+model__vehicle_model_DS Automobiles DS 7,-0.032711488244424
+model__vehicle_model_BMW 525,-0.03225529988516951
+model__vehicle_model_BMW 430,-0.031577163935362064
+model__vehicle_model_Abarth 595,-0.03138883392629555
+model__vehicle_model_Mercedes-Benz E 300,-0.031359029847439344
+model__vehicle_model_smart forFour,-0.03128396200850998
+model__vehicle_model_BMW 330,-0.029676410457978003
+model__vehicle_model_BMW X5,-0.02876565821814481
+model__vehicle_model_Alfa Romeo Junior,-0.028038027326927888
+model__vehicle_model_Mercedes-Benz EQE 350,-0.027972519482275405
+model__vehicle_model_Volkswagen Golf GTI,-0.02702783072550346
+model__vehicle_model_BMW 545,-0.026953320888853813
+model__vehicle_model_Smart #5,-0.026226426070825575
+model__vehicle_model_Mercedes-Benz GLB 220,-0.025570767243429028
+model__vehicle_model_Volkswagen Golf GTE,-0.025113053910671583
+model__vehicle_model_MINI Cooper D,-0.020829097462054493
+model__vehicle_model_Volkswagen ID.4,-0.019268499938750426
+model__vehicle_model_SEAT Leon,-0.0181665692598769
+model__vehicle_model_Fiat Talento,-0.014690424048549568
+model__vehicle_model_Jaguar XF,-0.01305485137689696
+model__vehicle_model_Smart #1,-0.01280023320468818
+model__vehicle_model_Dacia Duster,-0.010108411811435935
+model__vehicle_model_Mercedes-Benz EQS,-0.006623427017832395
+model__vehicle_model_Opel Corsa-e,-0.0064748901267725
+model__vehicle_model_Volkswagen Touareg,-0.0058870634534316044
+model__vehicle_model_Subaru Crosstrek,-0.005298900814134157
+model__vehicle_model_Porsche 718,-0.002962133380143347
+model__vehicle_model_MG ZS,-0.0005156183126534993
+model__vehicle_model_Volkswagen T-Cross,-0.00034924611745225533
+num__mileage_km,0.005953195504770763
+model__vehicle_model_BMW 520,0.008327655752849576
+model__vehicle_model_BMW 530,0.008772384026610219
+model__vehicle_model_Mercedes-Benz S 580,0.010595165230812524
+model__vehicle_model_Polestar 4,0.010656539675560179
+model__vehicle_model_Ford B-Max,0.01085435604797771
+model__vehicle_model_Sonstige Sonstige,0.011135593282460728
+model__vehicle_model_Ferrari 296,0.011136294320794042
+model__vehicle_model_BMW 218,0.01239107493195101
+model__vehicle_model_Ferrari 296 GTS,0.012500781246375844
+model__vehicle_model_BMW 128,0.014215179754798357
+model__vehicle_model_Citroen C1,0.015146033721814537
+model__vehicle_model_Dacia Bigster,0.01543385312286945
+model__vehicle_model_Mercedes-Benz CLA 220,0.016241202790562733
+model__vehicle_model_Skoda Octavia,0.01694823768267769
+model__vehicle_model_Isuzu D-Max,0.018350116363764272
+model__vehicle_model_DFSK Sonstige,0.019749913619066372
+model__vehicle_model_Opel Meriva,0.020702135491160345
+model__vehicle_model_Mercedes-Benz EQC 400,0.020931736844158874
+num__vehicle_age,0.02136344904865496
+model__vehicle_model_Jeep Avenger,0.022415730501150213
+model__vehicle_model_Mercedes-Benz C 250,0.023319833380401795
+model__vehicle_model_Ford Ka/Ka+,0.024635346652704216
+model__vehicle_model_Audi RS e-tron GT,0.02593158784903848
+model__vehicle_model_Ferrari Roma,0.027300403459381124
+model__vehicle_model_Jaecoo J5,0.027832731975514304
+model__vehicle_model_BMW 550,0.028954185747897737
+model__vehicle_model_MG MG3,0.02987809712738762
+model__vehicle_model_Mercedes-Benz GLC 200,0.03384612657147743
+model__vehicle_model_MINI Cooper SE,0.034024294084653475
+model__vehicle_model_MG MG4,0.03474075452663368
+model__vehicle_model_Peugeot Boxer,0.035084078116890606
+model__vehicle_model_Volvo V60,0.036408288028002396
+model__vehicle_model_Toyota Yaris,0.037801497122885545
+model__vehicle_model_Mercedes-Benz EQA 250,0.03923547338960013
+model__vehicle_model_BMW M550,0.04040032041622662
+model__vehicle_model_BMW iX,0.04121489508908703
+model__vehicle_model_Leapmotor T03,0.042766159972108524
+model__vehicle_model_Ferrari 812,0.04411042751194143
+model__vehicle_model_Nissan Note,0.04475454109867247
+model__vehicle_model_BYD Seal 6,0.044793397475604395
+model__vehicle_model_BMW i4,0.04617394856874643
+model__vehicle_model_BMW Z4,0.046677834716972295
+model__vehicle_model_Smart #3,0.04736080719273163
+model__vehicle_model_BMW 320,0.047974517841342275
+model__vehicle_model_Infiniti Q30,0.04821126144725993
+model__vehicle_model_DS Automobiles DS 7 Crossback,0.05011063124727462
+model__vehicle_model_Volkswagen T6.1 Kombi,0.05362393699281869
+model__vehicle_model_Maxus Deliver 9,0.05651625634874475
+model__vehicle_model_Mercedes-Benz Sprinter,0.05949573311767846
+model__vehicle_model_Porsche 718 Spyder,0.05997133720103602
+model__vehicle_model_BMW XM,0.061626100839875964
+model__vehicle_model_Toyota Corolla,0.06447314177428931
+model__vehicle_model_Volkswagen Golf Variant,0.06593939070704263
+model__vehicle_model_BMW 318,0.06886995414050555
+model__vehicle_model_Fiat Fiorino,0.07142120046989826
+model__vehicle_model_Nissan Pulsar,0.07159044400405111
+model__vehicle_model_BMW iX1,0.07238367511778558
+model__vehicle_model_Mercedes-Benz EQE SUV,0.0724865871421995
+model__vehicle_model_MAN TGE,0.0732896700310849
+model__vehicle_model_Kia Ceed SW / cee'd SW,0.0756005978661792
+model__vehicle_model_Polestar 2,0.07587910773181358
+model__vehicle_model_Volkswagen T6 Transporter,0.07646774523318053
+model__vehicle_model_Ferrari 296 GTB,0.07842008586104411
+model__vehicle_model_Volkswagen T7 Kombi,0.07844313962429454
+model__vehicle_model_Mercedes-Benz GLE 63 AMG,0.07866274386951691
+model__vehicle_model_MINI Cooper C Cabrio,0.08145439977822172
+model__vehicle_model_MG HS,0.0815768297868243
+model__vehicle_model_infrequent_sklearn,0.08161073615871073
+model__vehicle_model_BMW 216,0.0865637159292775
+model__vehicle_model_Mercedes-Benz C 220,0.087332203150665
+model__vehicle_model_Volkswagen T6 Kombi,0.08860284131477356
+model__vehicle_model_BMW M4,0.09056193342923209
+model__vehicle_model_Tesla Model 3,0.09286780499566451
+model__vehicle_model_Mercedes-Benz CLA 200,0.093072022498547
+model__vehicle_model_Volkswagen Passat,0.09333194972960564
+model__vehicle_model_Dacia Sandero,0.09338503170699645
+model__vehicle_model_BMW iX3,0.09477421944771326
+model__vehicle_model_DS Automobiles DS 4,0.09612345636571909
+model__vehicle_model_Mitsubishi ASX,0.09753143296015486
+model__vehicle_model_Volkswagen T7 Transporter,0.09781309444981551
+model__vehicle_model_Toyota Aygo,0.09786099208955289
+model__vehicle_model_Ferrari 488,0.09812709134240429
+model__vehicle_model_BMW 120,0.10052315511037445
+model__vehicle_model_BYD Sealion 7,0.10108330941940434
+model__vehicle_model_Kia K4,0.10444458907620968
+model__vehicle_model_Leapmotor C10,0.10466402111276246
+model__vehicle_model_Suzuki Celerio,0.10507763344777357
+model__vehicle_model_Volkswagen Touran,0.10525970953315734
+model__vehicle_model_RAM 1500,0.10576183816361619
+model__vehicle_model_Volkswagen T6.1 Transporter,0.10613968397667405
+model__vehicle_model_Volvo V40,0.10678775699457994
+model__vehicle_model_Mercedes-Benz GLA 45 AMG,0.10806835892441494
+model__vehicle_model_Citroën C4 X,0.11043228046377336
+model__vehicle_model_BMW 420,0.11092672156944963
+model__vehicle_model_BMW i5,0.11324079774280434
+model__vehicle_model_DS Automobiles DS 3,0.11664748726944443
+model__vehicle_model_BMW M5,0.11709550626055999
+model__vehicle_model_Suzuki SX4 S-Cross,0.11727477757821982
+model__vehicle_model_Dacia Lodgy,0.11847028752001341
+model__vehicle_model_Fiat Punto,0.12041344859419562
+model__vehicle_model_Audi Q8 e-tron,0.12127906240536368
+model__vehicle_model_SsangYong Tivoli,0.12139445405900645
+model__vehicle_model_Mercedes-Benz A 200,0.1221417153218036
+model__vehicle_model_DS Automobiles DS 3 Crossback,0.12232417525944476
+model__vehicle_model_Leapmotor B05,0.12289519095509899
+model__vehicle_model_Mercedes-Benz A 220,0.12411482581637089
+model__vehicle_model_BYD Atto 3,0.12527296996507906
+model__vehicle_model_Audi Q6 e-tron,0.12538641385854743
+model__vehicle_model_BMW 418,0.12554926142455003
+model__vehicle_model_Jaguar XE,0.12774546238796183
+model__vehicle_model_Maserati GranTurismo,0.12849233614291874
+model__vehicle_model_BMW iX2,0.13014286480247672
+model__vehicle_model_Jeep Renegade,0.1319687916864559
+model__vehicle_model_Volkswagen Polo,0.13231500311366035
+model__vehicle_model_Jeep Gladiator,0.1323369899240226
+model__vehicle_model_Tesla Model X,0.13317508444953097
+model__vehicle_model_Kia e-Niro,0.13505850476244685
+model__vehicle_model_Citroën C5 X,0.13800879755904152
+model__vehicle_model_Iveco Daily,0.13833677048262086
+model__vehicle_model_BMW M2,0.14252630451972956
+model__vehicle_model_Peugeot Rifter,0.14367826510449339
+model__vehicle_model_Mercedes-Benz CLA 180,0.14421328545320553
+model__vehicle_model_Geely E5,0.14570140725637107
+model__vehicle_model_BMW 118,0.1457797974249722
+model__vehicle_model_Ferrari SF90 Stradale,0.14702590577413396
+model__vehicle_model_Aston Martin Vantage,0.1483330017099365
+model__vehicle_model_Hyundai TUCSON,0.1488051675743154
+model__vehicle_model_BMW X3,0.1499771421442875
+model__vehicle_model_Opel Grandland (X),0.15012639123920601
+model__vehicle_model_BMW X1,0.15022022719281242
+model__vehicle_model_Volkswagen Tiguan,0.15158579935049551
+model__vehicle_model_Mercedes-Benz CLA 35 AMG,0.15189611147942672
+model__vehicle_model_Volkswagen T-Roc,0.15264333450250114
+model__vehicle_model_Hyundai i20,0.153405390153564
+model__vehicle_model_BMW X4,0.15353692912297995
+model__vehicle_model_Citroën Grand C4 SpaceTourer,0.1540761125480676
+model__vehicle_model_BYD Seal U,0.15411899526827155
+model__vehicle_model_Jaguar F-Type,0.15589227534584454
+model__vehicle_model_Lexus ES 300,0.1560177638697038
+model__vehicle_model_Citroën Grand C4 Picasso,0.1560456491259689
+model__vehicle_model_Jeep Cherokee,0.1588433893921821
+model__vehicle_model_BMW 316,0.15942795936495927
+model__vehicle_model_Kia Ceed / cee'd,0.16063571355445358
+model__vehicle_model_Fiat Pandina,0.16112901109651734
+model__vehicle_model_Land Rover Discovery Sport,0.1629855145723282
+model__vehicle_model_Jeep Compass,0.16391199529004677
+model__vehicle_model_Land Rover Discovery,0.16436569407961898
+model__vehicle_model_Toyota Aygo X,0.16669578537229535
+model__vehicle_model_Dacia Dokker,0.16801770869642788
+model__vehicle_model_Dacia Jogger,0.16975027151403516
+model__vehicle_model_Kia Sportage,0.1706410096869887
+model__vehicle_model_Citroën Spacetourer,0.17183945919892596
+model__vehicle_model_Mercedes-Benz 180,0.17234475609158706
+model__vehicle_model_BMW X2,0.17525172079188997
+model__vehicle_model_Ferrari Portofino,0.1759374571574322
+model__vehicle_model_Mercedes-Benz V 220,0.1764089026588771
+model__vehicle_model_Nissan Interstar,0.17714160777985302
+model__vehicle_model_Kia Stonic,0.17803053103598196
+model__vehicle_model_Suzuki S-Cross,0.1788394759887396
+model__vehicle_model_Leapmotor B10,0.17940210114048583
+model__vehicle_model_Alpine A290,0.18068879328049856
+model__vehicle_model_Volkswagen Golf,0.18144264030732424
+model__vehicle_model_Citroën C4 SpaceTourer,0.18290406570903187
+model__vehicle_model_Volkswagen Scirocco,0.18453160057137882
+model__vehicle_model_Suzuki Jimny,0.184552494577999
+model__vehicle_model_Subaru Forester,0.18505239348451796
+model__vehicle_model_Dacia Spring,0.1853684262285354
+model__vehicle_model_Mercedes-Benz CLA 45 AMG,0.187842124690902
+model__vehicle_model_Lexus CT 200h,0.1892064189476106
+model__vehicle_model_Piaggio Porter,0.18991143814027697
+model__vehicle_model_Lexus RZ,0.19134207454067023
+model__vehicle_model_Volvo XC90,0.1913607921205372
+model__vehicle_model_Alfa Romeo Giulietta,0.19221410085013518
+model__vehicle_model_BMW i7,0.19241544839774524
+model__vehicle_model_Jaguar I-Pace,0.19607046146231882
+model__vehicle_model_Mercedes-Benz A 250,0.19625073871935342
+model__vehicle_model_Porsche 718 Cayman,0.19748137751898456
+model__vehicle_model_Audi A8,0.19848680930119833
+model__vehicle_model_Audi SQ8,0.20064647623014137
+model__vehicle_model_Audi RS4,0.2013183071441428
+model__vehicle_model_Citroën C4 Picasso,0.201995815424066
+model__vehicle_model_Tesla Model Y,0.2026958664186453
+model__vehicle_model_Hyundai KONA,0.20448597302790844
+model__vehicle_model_Alpine A390,0.20640641925820044
+model__vehicle_model_Land Rover Range Rover Sport,0.20836365422641445
+model__vehicle_model_Land Rover Defender,0.20859443390170623
+model__vehicle_model_Lancia Ypsilon,0.20899160923249657
+model__vehicle_model_Mercedes-Benz GLA 250,0.20926099335345819
+model__vehicle_model_Geely Starray EM-i,0.2099650304496316
+model__vehicle_model_Jaguar E-Pace,0.2117959135024905
+model__vehicle_model_Suzuki Ignis,0.21218026251433095
+model__vehicle_model_Honda CR-V,0.21482027788922123
+model__vehicle_model_Audi R8,0.2172757631380749
+model__vehicle_model_Kia Niro,0.21915318115108937
+model__vehicle_model_Honda Jazz,0.2192249109547577
+model__vehicle_model_Hyundai BAYON,0.22014567422798847
+model__vehicle_model_Toyota,0.22112633557885647
+model__vehicle_model_Hyundai Inster,0.22269443020918833
+model__vehicle_model_Mercedes-Benz B 250,0.22312986625725736
+model__vehicle_model_Alfa Romeo MiTo,0.22317953768641138
+model__vehicle_model_Audi A6,0.22321023329638004
+model__vehicle_model_Land Rover Range Rover,0.22405598208841765
+model__vehicle_model_Subaru Impreza,0.22417260099245806
+model__vehicle_model_Kia Picanto,0.22588182682006222
+model__vehicle_model_BMW i3,0.22621724260980042
+model__vehicle_model_Lynk & Co 08,0.22900828959454256
+model__vehicle_model_Lexus RX 450h,0.2305600831978055
+model__vehicle_model_Mercedes-Benz C 200,0.2308339343123253
+model__vehicle_model_Suzuki SX4,0.23147321689337455
+model__vehicle_model_Maserati Quattroporte,0.23198537584565915
+model__vehicle_model_Audi TTS,0.2337285266234246
+model__vehicle_model_Citroën Jumper,0.23500914071338092
+model__vehicle_model_Lexus NX 300h,0.23515352387862512
+model__vehicle_model_Subaru OUTBACK,0.2354332313772743
+model__vehicle_model_Tesla Model S,0.2358879080284761
+model__vehicle_model_Volkswagen Transporter,0.23709367978525928
+model__vehicle_model_Mercedes-Benz AMG GT,0.2375234112738699
+model__vehicle_model_Jeep Grand Cherokee,0.23845891373603173
+model__vehicle_model_Volkswagen ID. Polo,0.2396173014739692
+model__vehicle_model_Audi A7,0.23997627688011297
+model__vehicle_model_KGM / SsangYong Korando,0.24046327049519736
+model__vehicle_model_Mercedes-Benz C 43 AMG,0.24169010973145558
+model__vehicle_model_Volkswagen ID. Buzz Cargo,0.24353692024028079
+model__vehicle_model_BYD Dolphin G,0.24591562071599582
+model__vehicle_model_Audi Sonstige,0.2468250497143436
+model__vehicle_model_Audi Q7,0.24745230890096873
+model__vehicle_model_Audi A3,0.248008231461077
+model__vehicle_model_Audi A6 e-tron,0.24858184366064853
+model__vehicle_model_Audi e-tron GT,0.2488602024883449
+model__vehicle_model_MINI One,0.2489105743659682
+model__vehicle_model_Mercedes-Benz EQB 250,0.2501054496245201
+model__vehicle_model_Audi RS Q3,0.25270897370140455
+model__vehicle_model_Land Rover Range Rover Evoque,0.25303049450809845
+model__vehicle_model_Audi A1,0.25380544452087367
+model__vehicle_model_Jaguar F-Pace,0.25632979739090317
+model__vehicle_model_Lamborghini Huracán,0.2588062074350161
+model__vehicle_model_Suzuki Swift,0.265708953434952
+model__vehicle_model_Kia Venga,0.266055935346258
+model__vehicle_model_KGM / SsangYong Tivoli,0.2671228715500265
+model__vehicle_model_MINI John Cooper Works,0.2705619614246673
+model__vehicle_model_Audi RS6,0.27553291427637416
+model__vehicle_model_Audi RS Q8,0.27857936034995845
+model__vehicle_model_Honda Civic,0.28005536080381543
+model__vehicle_model_Audi A5,0.2806874440790561
+model__vehicle_model_Audi A4,0.2811219805112602
+model__vehicle_model_Subaru XV,0.2844287760194049
+model__vehicle_model_Citroën Jumpy,0.28639854930346054
+model__vehicle_model_Volvo EX30,0.28722672921761344
+model__vehicle_model_Audi Q5,0.2890584597264606
+model__vehicle_model_Suzuki Vitara,0.29527700749870667
+model__vehicle_model_Citroën C4 Cactus,0.2960303800680727
+model__vehicle_model_Omoda 9,0.29604268359162994
+model__vehicle_model_BMW 116,0.2960691745433649
+model__vehicle_model_Land Rover Range Rover Velar,0.2963189968906412
+model__vehicle_model_DR Automobiles DR5.0,0.2967452711481041
+model__vehicle_model_Kia ProCeed / pro_cee'd,0.29787624831486803
+model__vehicle_model_BMW M3,0.2991298422551487
+model__vehicle_model_Smart forFour,0.2994380490237618
+model__vehicle_model_Toyota Corolla Cross,0.3038204735230048
+model__vehicle_model_Mercedes-Benz C 180,0.3068973759624736
+model__vehicle_model_Aston Martin DBX,0.3087562557549142
+model__vehicle_model_Bentley Flying Spur,0.3092041615477661
+model__vehicle_model_Volvo S90,0.309703104807074
+model__vehicle_model_MINI Aceman,0.3111806951867683
+model__vehicle_model_Audi QUATTRO,0.31187584752828046
+model__vehicle_model_Mercedes-Benz 200,0.3121464047894507
+model__vehicle_model_Bentley Continental GT,0.31403241710809343
+model__vehicle_model_Kia Carens,0.31477886151674683
+model__vehicle_model_Lynk & Co 01,0.3158178667420207
+model__vehicle_model_Audi TT,0.3173315102573337
+model__vehicle_model_Hyundai i30,0.319011724940233
+model__vehicle_model_DR Automobiles DR6.0,0.32365689546243637
+model__vehicle_model_Mercedes-Benz C 63 AMG,0.3265083169387268
+model__vehicle_model_DR Automobiles DR F35,0.32676459268813896
+model__vehicle_model_Audi RS3,0.3269300891179429
+model__vehicle_model_Audi Q4 e-tron,0.328399225585906
+model__vehicle_model_Kia EV3,0.3299902508950238
+model__vehicle_model_Kia XCeed,0.33002369654078656
+model__vehicle_model_Citroën C3,0.3315590762549323
+model__vehicle_model_Peugeot Traveller,0.3342312229762774
+model__vehicle_model_Volvo V90,0.33452395164115234
+model__vehicle_model_Jeep Wrangler,0.33522520566980973
+model__vehicle_model_Honda HR-V,0.33692754312841955
+model__vehicle_model_Lamborghini Urus,0.3372585921335334
+model__vehicle_model_Audi A4 allroad,0.3394557921328672
+model__vehicle_model_Mercedes-Benz GLB 35 AMG,0.34169191314226827
+model__vehicle_model_SEAT Tarraco,0.3433124074158526
+model__vehicle_model_MINI John Cooper Works Cabrio,0.3462290974739307
+model__vehicle_model_DR Automobiles DR4.0,0.3492015611424501
+model__vehicle_model_Lexus NX 300,0.3494063810354713
+model__vehicle_model_Toyota Land Cruiser,0.35054759533774094
+model__vehicle_model_Mercedes-Benz CLE 220,0.35065612027933846
+model__vehicle_model_Hyundai iX20,0.3509641673964705
+model__vehicle_model_Bentley Continental GTC,0.3514593374527842
+model__vehicle_model_Leapmotor B03X,0.35363199197583756
+model__vehicle_model_Ebro s700,0.35578919255578684
+model__vehicle_model_Citroën C4,0.3577888673319813
+model__vehicle_model_Toyota Verso,0.3593162749130276
+model__vehicle_model_Citroën C1,0.3608231366706249
+model__vehicle_model_Kia Rio,0.36098901923038107
+model__vehicle_model_Mercedes-Benz C 300,0.36129368978930776
+model__vehicle_model_Citroën C-Elysée,0.3616509478593846
+model__vehicle_model_Toyota Auris,0.36563505601177587
+model__vehicle_model_Audi Q3,0.3665289018616816
+model__vehicle_model_Audi RS5,0.36933137619744716
+model__vehicle_model_Toyota Proace,0.36995069380520557
+model__vehicle_model_Citroën C3 Aircross,0.3701375983942001
+model__vehicle_model_Mercedes-Benz CLA 250,0.3703234131055538
+model__vehicle_model_Lexus LBX,0.370992785718231
+model__vehicle_model_Audi e-tron,0.3719486053808117
+model__vehicle_model_Audi Q8,0.37392706230490785
+model__vehicle_model_Omoda 5,0.3772710199302675
+model__vehicle_model_Maserati Ghibli,0.3784960060228283
+model__vehicle_model_DR Automobiles DR6,0.3840617691612685
+model__vehicle_model_Skoda Epiq,0.3923289576454256
+model__vehicle_model_Mercedes-Benz Sonstige,0.39275325604902944
+model__vehicle_model_Kia EV6,0.393069301421962
+model__vehicle_model_Volvo S60,0.39568151816627184
+model__vehicle_model_Mercedes-Benz B 220,0.4012932007562546
+model__vehicle_model_Kia EV9,0.4015818710018747
+model__vehicle_model_Jaecoo J7,0.4022632490277868
+model__vehicle_model_Volvo V40 Cross Country,0.4073940394700814
+model__vehicle_model_SsangYong Korando,0.41086838863967623
+model__vehicle_model_Bentley Bentayga,0.41246548483426365
+model__vehicle_model_Hyundai i10,0.4128887372589768
+model__vehicle_model_Audi Q2,0.41305764079308693
+model__vehicle_model_Hyundai SANTA FE,0.41520591494204806
+model__vehicle_model_Lexus UX 250h,0.4163650716547318
+model__vehicle_model_Toyota Hilux,0.4194325164108438
+model__vehicle_model_Mercedes-Benz CLE 200,0.42217065491386024
+model__vehicle_model_SEAT Mii,0.42383684235867175
+model__vehicle_model_Volvo ES90,0.4293299501743911
+model__vehicle_model_Lexus NX 450h+,0.43028469453668416
+model__vehicle_model_Mercedes-Benz 220,0.43681590056309333
+model__vehicle_model_CUPRA Sonstige,0.43719787587037673
+model__vehicle_model_Kia Optima,0.4401376174659148
+model__vehicle_model_Toyota Proace City,0.44076300957622655
+model__vehicle_model_BMW 135,0.44332217390438394
+model__vehicle_model_Kia EV2,0.4445047987682804
+model__vehicle_model_Audi A6 allroad,0.44520263006919186
+model__vehicle_model_Mercedes-Benz CLE 300,0.44535653736603803
+model__vehicle_model_Kia EV5,0.4473377208584722
+model__vehicle_model_Maserati Grecale,0.44862985874219147
+model__vehicle_model_Toyota bZ4X,0.454041535565108
+model__vehicle_model_Toyota Avensis,0.4551262628592203
+model__vehicle_model_Citroën E-C3,0.45699794407645905
+model__vehicle_model_Volvo C40,0.46265363635445583
+model__vehicle_model_CUPRA Born,0.46603234883522215
+model__vehicle_model_Lexus UX 300h,0.46887707090875197
+model__vehicle_model_CUPRA Formentor,0.4782627339942519
+model__vehicle_model_Mercedes-Benz T-Klasse,0.48191405155424644
+model__vehicle_model_Mercedes-Benz GLB 250,0.4832656175358986
+model__vehicle_model_Ebro s800,0.4851024150594613
+model__vehicle_model_Volvo V60 Cross Country,0.4888592663622168
+model__vehicle_model_Toyota Mirai,0.48951265550091116
+model__vehicle_model_CUPRA Ateca,0.4904119996153495
+model__vehicle_model_Smart forTwo,0.4973214327607131
+model__vehicle_model_Kia EV4,0.4974072963989838
+model__vehicle_model_Lexus NX 350h,0.49950714377136246
+model__vehicle_model_Audi SQ5,0.5010329830559053
+model__vehicle_model_Hyundai IONIQ 6,0.5068130411997113
+model__vehicle_model_Toyota Highlander,0.5105435303497289
+model__vehicle_model_Kia Sorento,0.5121520236812375
+model__vehicle_model_Kia Soul,0.5125605896820474
+model__vehicle_model_Maserati Levante,0.5128554828947363
+model__vehicle_model_Volvo EC40,0.5192985966780616
+model__vehicle_model_Kia Sonstige,0.5194212195554438
+model__vehicle_model_Hyundai IONIQ 5,0.5227175791631261
+model__vehicle_model_Audi SQ7,0.5267990981396754
+model__vehicle_model_Bentley Continental,0.5321193331130318
+model__vehicle_model_Audi S6,0.5391046709152171
+model__vehicle_model_Toyota C-HR+,0.5470099794268036
+model__vehicle_model_Hyundai IONIQ,0.5495865132224926
+model__vehicle_model_Mercedes-Benz C 400,0.5501023949322235
+model__vehicle_model_SWM G01,0.5518477305475168
+model__vehicle_model_Toyota Prius,0.5530757061259037
+model__vehicle_model_Citroën Berlingo,0.5595917483290389
+model__vehicle_model_Volvo EX40,0.5649077137063245
+model__vehicle_model_CUPRA Raval,0.5671296340666774
+model__vehicle_model_CUPRA Tavascan,0.5772463904676634
+model__vehicle_model_Toyota Camry,0.5817425365000645
+model__vehicle_model_Toyota Urban Cruiser,0.58514778200042
+model__vehicle_model_Citroën C5 Aircross,0.590439585578506
+model__vehicle_model_CUPRA Leon,0.5938516315411594
+model__vehicle_model_Hyundai STARIA,0.5939177497848869
+model__vehicle_model_Audi S3,0.5968505394499078
+model__vehicle_model_Audi S5,0.5969380142036563
+model__vehicle_model_Toyota Sonstige,0.5989981061585904
+model__vehicle_model_Volvo EX90,0.6306620701112174
+model__vehicle_model_CUPRA Terramar,0.6430529421096781
+model__vehicle_model_Volkswagen e-up!,0.7052796750008178
+model__vehicle_model_BMW Seria 3,0.7532182292460909
+model__vehicle_model_Audi S4,0.7659793739745414
+model__vehicle_model_Volkswagen up!,0.7766190041025807
