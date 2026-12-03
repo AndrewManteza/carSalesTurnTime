@@ -26,32 +26,44 @@ VALID_VEHICLE = {
 }
 
 
-class FakeMessages:
-    """Returns scripted responses in order and records each request."""
+class FakeModels:
+    """Returns scripted Gemini responses and records each request."""
 
     def __init__(self, script):
         self.script = list(script)
         self.calls = []
 
-    def create(self, **kwargs):
-        self.calls.append({**kwargs, "messages": list(kwargs["messages"])})
+    def generate_content(self, **kwargs):
+        self.calls.append({**kwargs, "contents": list(kwargs["contents"])})
         return self.script.pop(0)
 
 
 def text_response(text):
-    return SimpleNamespace(stop_reason="end_turn", content=[SimpleNamespace(type="text", text=text)])
+    from google.genai import types
+
+    content = types.Content(role="model", parts=[types.Part.from_text(text=text)])
+    return types.GenerateContentResponse(
+        candidates=[types.Candidate(content=content)]
+    )
 
 
 def tool_response(*calls):
-    blocks = [SimpleNamespace(type="tool_use", id=f"toolu_{i}", name=name, input=args)
-              for i, (name, args) in enumerate(calls)]
-    return SimpleNamespace(stop_reason="tool_use", content=blocks)
+    from google.genai import types
+
+    parts = [
+        types.Part(function_call=types.FunctionCall(name=name, args=args))
+        for name, args in calls
+    ]
+    content = types.Content(role="model", parts=parts)
+    return types.GenerateContentResponse(
+        candidates=[types.Candidate(content=content)]
+    )
 
 
 def fake_explainer(*script):
-    messages = FakeMessages(script)
-    client = SimpleNamespace(beta=SimpleNamespace(messages=messages))
-    return Explainer("fake-model", max_rounds=3, client=client), messages
+    models = FakeModels(script)
+    client = SimpleNamespace(models=models)
+    return Explainer("fake-model", max_rounds=3, client=client), models
 
 
 @pytest.fixture(scope="session")

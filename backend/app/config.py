@@ -17,7 +17,7 @@ METADATA_PATH = MODEL_PATH.with_suffix(".json")
 # the metrics copied into the metadata file by the same training run.
 MLFLOW_TRACKING_URI = os.environ.get("MLFLOW_TRACKING_URI", f"sqlite:///{(BACKEND_DIR / 'mlflow.db').as_posix()}")
 
-LLM_MODEL = os.environ.get("LLM_MODEL", "claude-opus-5-5")
+LLM_MODEL = os.environ.get("LLM_MODEL", "gemini-3.5-flash-lite")
 LLM_MAX_TOOL_ROUNDS = int(os.environ.get("LLM_MAX_TOOL_ROUNDS", "4"))
 
 CORS_ORIGINS = [o.strip() for o in os.environ.get(
