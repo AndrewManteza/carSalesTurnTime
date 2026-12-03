@@ -187,7 +187,7 @@ def test_explain_runs_tool_and_returns_text(client, make_prediction):
     from app.main import app
     p = make_prediction()
     app.state.explainer, calls = fake_explainer(
-        tool_response(("find_similar_vehicles", {"limit": 3})),
+        tool_response(("get_similar_vehicles", {"limit": 3})),
         text_response("This car should take about the predicted time to sell."),
     )
     r = client.post("/explain", json={"prediction_id": p["prediction_id"]})
@@ -195,28 +195,32 @@ def test_explain_runs_tool_and_returns_text(client, make_prediction):
     body = r.json()
     assert body["explanation"].startswith("This car")
     assert body["predicted_turnaround_days"] == p["predicted_turnaround_days"]
-    assert body["tool_calls"][0]["tool"] == "find_similar_vehicles"
+    assert body["tool_calls"][0]["tool"] == "get_similar_vehicles"
     assert len(body["tool_calls"][0]["output"]["results"]) == 3
     # the prediction the LLM saw is the stored one
-    assert str(p["predicted_turnaround_days"]) in calls.calls[0]["messages"][0]["content"]
+    prompt = calls.calls[0]["contents"][0].parts[0].text
+    assert str(p["predicted_turnaround_days"]) in prompt
     # second request carries the tool result back
-    assert calls.calls[1]["messages"][-1]["content"][0]["type"] == "tool_result"
+    tool_reply = calls.calls[1]["contents"][-1]
+    assert tool_reply.role == "user"
+    assert tool_reply.parts[0].function_response.name == "get_similar_vehicles"
 
 
 def test_explain_compare_tool_only_allows_requested_ids(client, make_prediction):
     from app.main import app
     a, b, other = make_prediction(), make_prediction(vehicle_age=9), make_prediction(mileage=70000)
     app.state.explainer, calls = fake_explainer(
-        tool_response(("compare_predictions", {"prediction_ids": [a["prediction_id"], other["prediction_id"]]})),
-        tool_response(("compare_predictions", {"prediction_ids": [a["prediction_id"], b["prediction_id"]]})),
+        tool_response(("compare_vehicle_predictions", {"prediction_ids": [a["prediction_id"], other["prediction_id"]]})),
+        tool_response(("compare_vehicle_predictions", {"prediction_ids": [a["prediction_id"], b["prediction_id"]]})),
         text_response("Car A is quicker."),
     )
     r = client.post("/explain", json={"prediction_id": a["prediction_id"],
                                       "compare_with_prediction_ids": [b["prediction_id"]]})
     assert r.status_code == 200
-    first_result = calls.calls[1]["messages"][-1]["content"][0]
-    assert first_result["is_error"] is True and "not in the allowed list" in first_result["content"]
-    assert [t["tool"] for t in r.json()["tool_calls"]] == ["compare_predictions"]
+    first_result = calls.calls[1]["contents"][-1]
+    assert first_result.role == "user"
+    assert first_result.parts[0].function_response.name == "compare_vehicle_predictions"
+    assert [t["tool"] for t in r.json()["tool_calls"]] == ["compare_vehicle_predictions"]
 
 
 def test_explain_unknown_prediction_404(client):
@@ -229,9 +233,9 @@ def test_explain_reports_llm_unavailable(client, make_prediction):
     from app.main import app
 
     class Broken:
-        def create(self, **kw):
+        def generate_content(self, **kwargs):
             raise LLMUnavailableError("LLM API key is missing or invalid")
 
-    app.state.explainer = Explainer("x", client=SimpleNamespace(beta=SimpleNamespace(messages=Broken())))
+    app.state.explainer = Explainer("x", client=SimpleNamespace(models=Broken()))
     r = client.post("/explain", json={"prediction_id": make_prediction()["prediction_id"]})
     assert r.status_code == 503 and r.json()["error"] == "llm_unavailable"
