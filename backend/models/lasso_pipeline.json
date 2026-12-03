@@ -1,0 +1,86 @@
+{
+  "model": "LassoCV",
+  "model_version": "baseline-v1",
+  "mlflow_run_id": "c10362ebfb994a3181623621e6e359a0",
+  "mlflow_experiment": "car-turnaround-time",
+  "trained_at": "2026-11-30T18:37:54+00:00",
+  "alpha": 0.008571719378417482,
+  "features": [
+    "Vehicle_Model",
+    "Fuel_Type",
+    "Transmission_Type",
+    "Maintenance_History",
+    "Tire_Condition",
+    "Owner_Type",
+    "Mileage",
+    "Reported_Issues",
+    "Vehicle_Age",
+    "Engine_Size",
+    "From last service",
+    "Service_History",
+    "Accident_History",
+    "Fuel_Efficiency",
+    "Need_Maintenance",
+    "Average_Price_Sold",
+    "Last_Price_Sold",
+    "Price_Ratio",
+    "Listing_Month"
+  ],
+  "target": "Turnaround_Time",
+  "metrics": {
+    "mae": 5.5951,
+    "rmse": 7.0355,
+    "r2": 0.7615
+  },
+  "training_ranges": {
+    "Mileage": [
+      30001.0,
+      80000.0
+    ],
+    "Reported_Issues": [
+      0.0,
+      5.0
+    ],
+    "Vehicle_Age": [
+      1.0,
+      10.0
+    ],
+    "Engine_Size": [
+      800.0,
+      2500.0
+    ],
+    "From last service": [
+      57.0,
+      392.0
+    ],
+    "Service_History": [
+      1.0,
+      10.0
+    ],
+    "Accident_History": [
+      0.0,
+      3.0
+    ],
+    "Fuel_Efficiency": [
+      10.0000978863941,
+      19.9999681947513
+    ],
+    "Need_Maintenance": [
+      0.0,
+      1.0
+    ],
+    "Average_Price_Sold": [
+      4277.69,
+      33102.71
+    ],
+    "Last_Price_Sold": [
+      4233.0,
+      38003.27
+    ],
+    "Price_Ratio": [
+      0.7043056426341281,
+      1.2995966288194942
+    ]
+  },
+  "listing_month_rule": "calendar month (1-12) of the listing date"
+}

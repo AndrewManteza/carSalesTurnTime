@@ -1,0 +1,30 @@
+[
+  {
+    "threshold_days": 3,
+    "actual_slow_share": 0.00014304212967145482,
+    "flagged_share": 0.29273195410606195,
+    "precision": 5.14363603631407e-05,
+    "recall": 0.10526315789473684
+  },
+  {
+    "threshold_days": 5,
+    "actual_slow_share": 0.0,
+    "flagged_share": 0.007852260065648809,
+    "precision": 0.0,
+    "recall": null
+  },
+  {
+    "threshold_days": 7,
+    "actual_slow_share": 0.0,
+    "flagged_share": 2.2585599421808655e-05,
+    "precision": 0.0,
+    "recall": null
+  },
+  {
+    "threshold_days": 30,
+    "actual_slow_share": 0.0,
+    "flagged_share": 0.0,
+    "precision": null,
+    "recall": null
+  }
+]
