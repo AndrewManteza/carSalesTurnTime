@@ -1,2 +1,5 @@
 /_pycache_
 /.vscode
+.env
+.venv/
+.ipynb_checkpoints/
