@@ -34,7 +34,7 @@ from app.features import (CATEGORIES, FEATURES, MONTH_FEATURE, NUMERIC, ORDINALS
 
 DATA = Path(os.environ.get("TRAIN_CSV", BACKEND / "data" / "Full_synthetic.csv"))
 MODEL_DIR = BACKEND / "models"
-MODEL_VERSION = os.environ.get("MODEL_VERSION", "baseline-v1")
+MODEL_VERSION = os.environ.get("MODEL_VERSION", "baseline-v2")
 EXPERIMENT = "car-turnaround-time"
 TEST_FRACTION = 0.2
 

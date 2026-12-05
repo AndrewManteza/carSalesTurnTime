@@ -62,10 +62,10 @@ def test_predict_returns_prediction_and_saves_it(client, test_db_url):
     r = client.post("/predict", json=VALID_VEHICLE)
     assert r.status_code == 201
     body = r.json()
-    assert body["model"] == "LassoCV" and body["model_version"] == "baseline-v1"
+    meta = json.loads(config.METADATA_PATH.read_text())
+    assert body["model"] == "LassoCV" and body["model_version"] == meta["model_version"]
     assert body["predicted_turnaround_days"] > 0
     assert body["listing_month"] == 3
-    meta = json.loads(config.METADATA_PATH.read_text())
     assert body["metrics"] == pytest.approx(meta["metrics"], abs=1e-3)
 
     with Database(test_db_url).SessionLocal() as s:

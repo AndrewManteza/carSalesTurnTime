@@ -29,20 +29,22 @@ def generate_marketplace_data(original_df, filename="Full_synthetic.csv", seed=4
         - (df["Accident_History"] * 1800)
     )
 
+    # Price level of each vehicle type relative to a car.
+    # Keys must match the Vehicle_Model values in the data.
     model_multipliers = {
-        "Toyota Corolla": 1.00,
-        "Toyota Camry": 1.15,
-        "Honda Civic": 1.05,
-        "Honda Accord": 1.15,
-        "Hyundai Elantra": 0.90,
-        "Nissan Sentra": 0.85
+        "Car": 1.00,
+        "Van": 1.10,
+        "SUV": 1.25,
+        "Truck": 1.35,
+        "Bus": 1.80,
+        "Motorcycle": 0.60,
     }
 
-    model_factor = (
-        df["Vehicle_Model"]
-        .map(model_multipliers)
-        .fillna(1.0)
-    )
+    unknown = set(df["Vehicle_Model"].unique()) - set(model_multipliers)
+    if unknown:
+        raise ValueError(f"No price multiplier for Vehicle_Model values: {sorted(unknown)}")
+
+    model_factor = df["Vehicle_Model"].map(model_multipliers)
 
     average_price = base_price * model_factor
 

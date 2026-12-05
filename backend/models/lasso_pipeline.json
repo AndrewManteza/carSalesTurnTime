@@ -1,10 +1,10 @@
 {
   "model": "LassoCV",
-  "model_version": "baseline-v1",
-  "mlflow_run_id": "c10362ebfb994a3181623621e6e359a0",
+  "model_version": "baseline-v2",
+  "mlflow_run_id": "138f4624833a40cda8a5befba82bced9",
   "mlflow_experiment": "car-turnaround-time",
-  "trained_at": "2026-11-30T18:37:54+00:00",
-  "alpha": 0.008571719378417482,
+  "trained_at": "2026-12-05T18:18:05+00:00",
+  "alpha": 0.0261767924439544,
   "features": [
     "Vehicle_Model",
     "Fuel_Type",
@@ -29,8 +29,8 @@
   "target": "Turnaround_Time",
   "metrics": {
     "mae": 5.5951,
-    "rmse": 7.0355,
-    "r2": 0.7615
+    "rmse": 7.0347,
+    "r2": 0.7616
   },
   "training_ranges": {
     "Mileage": [
@@ -70,16 +70,16 @@
       1.0
     ],
     "Average_Price_Sold": [
-      4277.69,
-      33102.71
+      3000.0,
+      59584.88
     ],
     "Last_Price_Sold": [
-      4233.0,
-      38003.27
+      2725.54,
+      63369.32
     ],
     "Price_Ratio": [
-      0.7043056426341281,
-      1.2995966288194942
+      0.7043057126516585,
+      1.299596635761853
     ]
   },
   "listing_month_rule": "calendar month (1-12) of the listing date"
