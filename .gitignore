@@ -1,2 +1,17 @@
-/_pycache_
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Secrets
+.env
+
+# Local databases and experiment tracking
+*.db
+mlruns/
+
+# Editor
 /.vscode
