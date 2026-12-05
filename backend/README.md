@@ -1,6 +1,6 @@
 # Backend: Car Sale Turn-Time Predictor
 
-FastAPI service that connects the React frontend to the Lasso model, PostgreSQL, MLflow metrics and the LLM.
+FastAPI service that connects the React frontend to the Lasso model, PostgreSQL, MLflow metrics and Gemini.
 
 ## Setup
 
@@ -13,7 +13,7 @@ pip install -r requirements.txt
 copy .env.example .env
 ```
 
-Edit `.env` and set your PostgreSQL password and your Anthropic API key. Create the database once (`createdb -U postgres turnaround`, or in pgAdmin), then:
+Edit `.env` and set your PostgreSQL password and your Gemini API key (`GEMINI_API_KEY`). Create the database once (`createdb -U postgres car_predictor`, or in pgAdmin), then:
 
 ```
 python scripts/train_model.py        # trains LassoCV, logs to MLflow, writes models/
@@ -31,7 +31,7 @@ Run the tests with `pytest`. They use a temporary SQLite database and a fake LLM
 
 `scripts/train_model.py` trains a `LassoCV` pipeline on `data/Full_synthetic.csv` and saves `models/lasso_pipeline.joblib` plus `models/lasso_pipeline.json` (feature list, MLflow run ID, metrics, training ranges). The split is time-based on `Date_Added`: the newest 20% of listings are the test set.
 
-Results for `baseline-v1` on the test set: MAE 5.60 days, RMSE 7.04, R² 0.76. The synthetic generator adds random noise with a standard deviation of 7 days, so an RMSE around 7 is close to the best any model can do on this data.
+Results for `baseline-v2` on the test set: MAE 5.60 days, RMSE 7.04, R² 0.76. The synthetic generator adds random noise with a standard deviation of 7 days, so an RMSE around 7 is close to the best any model can do on this data.
 
 Features (exact training names, in `app/features.py`): Vehicle_Model, Fuel_Type, Transmission_Type, Maintenance_History, Tire_Condition, Owner_Type, Mileage, Reported_Issues, Vehicle_Age, Engine_Size, From last service, Service_History, Accident_History, Fuel_Efficiency, Need_Maintenance, Average_Price_Sold, Last_Price_Sold, Price_Ratio, Listing_Month.
 
@@ -55,8 +55,8 @@ Validates one vehicle, runs the pipeline, saves the input and result in `predict
   "prediction_id": 1,
   "predicted_turnaround_days": 41.0,
   "model": "LassoCV",
-  "model_version": "baseline-v1",
-  "metrics": {"mae": 5.5951, "rmse": 7.0355, "r2": 0.7615},
+  "model_version": "baseline-v2",
+  "metrics": {"mae": 5.5951, "rmse": 7.0347, "r2": 0.7616},
   "metrics_source": "mlflow",
   "listing_month": 11,
   "warnings": []
@@ -129,19 +129,19 @@ Needs at least two (at most 20). Returns them ordered fastest first, with `days_
 {"prediction_id": 12, "compare_with_prediction_ids": [15], "question": "Why is it so slow?"}
 ```
 
-Loads the stored prediction and metrics and asks Claude (`claude-opus-5-5` by default, change with `LLM_MODEL`) to explain it. Claude can call two tools:
+Loads the stored prediction and metrics and asks Gemini (`gemini-3.5-flash-lite` by default, change with `LLM_MODEL`) to explain it. Gemini can call two tools, through function calling; the backend runs them and sends back the result:
 
-- `find_similar_vehicles(limit)` runs the `/similar` logic for this prediction's vehicle.
-- `compare_predictions(prediction_ids)` runs the `/compare` logic. It only accepts the prediction being explained and the IDs in `compare_with_prediction_ids`.
+- `get_similar_vehicles(limit)` runs the `/similar` logic for this prediction's vehicle.
+- `compare_vehicle_predictions(prediction_ids)` runs the `/compare` logic. It only accepts the prediction being explained and the IDs in `compare_with_prediction_ids`.
 
-The response has the explanation and every tool call with its input and output, so the frontend can show the comparable cars. The system prompt tells the model not to change or recalculate the prediction. Server-side refusal fallback is turned on (`fallbacks: "default"`), so if the main model declines, the API retries on a fallback model in the same call.
+The response has the explanation and every tool call with its input and output, so the frontend can show the comparable cars. The system prompt tells the model not to change or recalculate the prediction. The tool loop stops after `LLM_MAX_TOOL_ROUNDS` rounds (default 4).
 
-Errors: 404 for an unknown prediction ID, 503 `llm_unavailable` if the API key is missing or the LLM can't be reached.
+Errors: 404 for an unknown prediction ID, 422 `llm_refused` if Gemini blocks the request for safety reasons, 503 `llm_unavailable` if the API key is missing, Gemini can't be reached, or the tool-round limit is hit.
 
 ### GET /health
 
 ```json
-{"status": "ok", "model_loaded": true, "database_ok": true, "model_version": "baseline-v1", "detail": []}
+{"status": "ok", "model_loaded": true, "database_ok": true, "model_version": "baseline-v2", "detail": []}
 ```
 
 `status` is `degraded` if the model didn't load or the database is down, with the reason in `detail`.
@@ -155,7 +155,7 @@ app/
   features.py       feature names and derivation rules shared with training
   model_service.py  loads the pipeline, builds the one-row DataFrame, predicts
   services.py       similarity search and comparison (used by endpoints and LLM tools)
-  llm.py            /explain prompt, tools and tool loop
+  llm.py            /explain prompt, Gemini tools and tool loop
   db.py             tables: historical_vehicles, predictions
   config.py         settings from .env
 scripts/
