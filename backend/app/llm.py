@@ -1,5 +1,5 @@
 """
-/explain: Claude explains a stored Lasso prediction. It can call two tools,
+/explain: Gemini explains a stored Lasso prediction. It can call two tools,
 both backed by the deterministic code in services.py:
 
   get_similar_vehicles  - comparable historical_vehicles rows for this prediction's vehicle

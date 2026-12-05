@@ -5,4 +5,3 @@ __pycache__/
 local.db
 mlruns/
 mlflow.db
-.env.example
