@@ -200,6 +200,9 @@ def test_explain_runs_tool_and_returns_text(client, make_prediction):
     # the prediction the LLM saw is the stored one
     prompt = calls.calls[0]["contents"][0].parts[0].text
     assert str(p["predicted_turnaround_days"]) in prompt
+    # the model is told the data's units (mileage is km, not miles)
+    system = calls.calls[0]["config"].system_instruction
+    assert "kilometres" in system and "never \"miles\"" in system
     # second request carries the tool result back
     tool_reply = calls.calls[1]["contents"][-1]
     assert tool_reply.role == "user"

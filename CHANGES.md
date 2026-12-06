@@ -136,6 +136,13 @@ hard-coding it.
   `car_predictor` (matching the dump).
 - `backend/.gitignore` no longer lists the tracked `.env.example`.
 - `backend/app/llm.py` docstring said Claude; it uses Gemini.
+- **Units in explanations.** In a live test Gemini described mileage in
+  "miles", but the data is in kilometres. The system prompt in
+  `backend/app/llm.py` now gives the units (mileage km, vehicle_age years,
+  engine_size cc, from_last_service and turnaround in days) and tells the
+  model never to say miles. Three live runs afterwards used km only, and
+  `test_explain_runs_tool_and_returns_text` checks the units are in the
+  prompt.
 
 ### 6. Documentation
 
@@ -162,8 +169,6 @@ hard-coding it.
 - **Frontend.** Not started. Planned: React (Vite), a vehicle form posting to
   `/predict`, and a results screen with the estimate, metrics, `/explain`,
   `/similar` and `/compare`. The `fronend` branch name has a typo.
-- **Units in explanations.** In the live test Gemini wrote "miles"; the data
-  is in km. The system prompt could state the units.
 - **`Last_Price_Sold`** is a sale price in the data but is used as the asking
   price by the API. Either rename it throughout or keep documenting the
   assumption. Team decision.

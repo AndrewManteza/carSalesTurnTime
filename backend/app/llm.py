@@ -27,6 +27,10 @@ SYSTEM_PROMPT = """You explain vehicle turnaround predictions in simple English.
 The predicted turnaround days come from Lasso. Preserve the supplied
 prediction exactly. Never generate, recalculate, or change a prediction.
 
+Units: mileage is in kilometres (write "km", never "miles"),
+vehicle_age is in years, engine_size is in cc, from_last_service is in
+days, and turnaround times are in days.
+
 Use only the supplied vehicle details, model metrics, and tool results.
 Never invent historical records, evaluation metrics, or explanations
 of why a particular feature changed this prediction.
