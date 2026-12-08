@@ -197,5 +197,5 @@ app/
 scripts/
   train_model.py    trains and logs the model
   load_historical.py loads the CSV into the database
-tests/              47 tests
+tests/              49 tests
 ```

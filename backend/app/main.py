@@ -6,7 +6,7 @@ Car Sale Turn-Time Predictor API.
 """
 from collections.abc import Iterator
 from contextlib import asynccontextmanager
-from datetime import timezone
+from datetime import datetime, timezone
 import logging
 
 from fastapi import Depends, FastAPI, Request, status
@@ -97,6 +97,11 @@ def metrics_of(model: TurnaroundModel) -> Metrics:
     return Metrics(**model.metrics)
 
 
+def as_utc(dt: datetime) -> datetime:
+    """SQLite returns the stored UTC time without a timezone; PostgreSQL returns it in the server's timezone."""
+    return dt.astimezone(timezone.utc) if dt.tzinfo else dt.replace(tzinfo=timezone.utc)
+
+
 # ---------- endpoints ----------
 @app.get("/health", response_model=HealthResponse)
 def health(request: Request):
@@ -155,10 +160,8 @@ def stored_prediction(prediction_id: int, db: Session = Depends(get_db), model: 
     else:  # another model's errors say nothing about this estimate
         days_range = {}
         warnings.append(f"this prediction was made with {p.model_version}; the metrics are for {model.version}")
-    # SQLite drops the timezone; without one, browsers would read the UTC time as local
-    created_at = p.created_at if p.created_at.tzinfo else p.created_at.replace(tzinfo=timezone.utc)
     return StoredPredictionResponse(
-        prediction_id=p.id, created_at=created_at, vehicle=p.vehicle,
+        prediction_id=p.id, created_at=as_utc(p.created_at), vehicle=p.vehicle,
         predicted_turnaround_days=p.predicted_turnaround_days, model=p.model_name,
         model_version=p.model_version, metrics=metrics_of(model), warnings=warnings, **days_range,
     )

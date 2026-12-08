@@ -224,6 +224,12 @@ def test_stored_prediction_from_older_model_says_so(client, make_prediction, tes
     assert body["range_low_days"] is None
 
 
+@pytest.mark.parametrize("stored", ["2026-12-08T15:00:00", "2026-12-08T10:00:00-05:00"])
+def test_created_at_is_always_utc(stored):
+    from app.main import as_utc
+    assert as_utc(datetime.fromisoformat(stored)).isoformat() == "2026-12-08T15:00:00+00:00"
+
+
 def test_stored_prediction_unknown_id_404(client):
     r = client.get("/predictions/999999")
     assert r.status_code == 404 and r.json()["error"] == "not_found"
