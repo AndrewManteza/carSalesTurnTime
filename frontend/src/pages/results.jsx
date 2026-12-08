@@ -357,8 +357,8 @@ export default function Results({
                     }`}
                   >
                     #{sessionPredictions.length - index}: {pred.vehicle.vehicle_model} (
-                    {Number(pred.predicted_turnaround_days).toFixed(1)}d)
-                    {isCurrent ? ' — Current' : ''}
+                    {Number(pred.predicted_turnaround_days).toFixed(1)}days)
+                    {isCurrent ? ' Current' : ''}
                   </button>
                 );
               })}
