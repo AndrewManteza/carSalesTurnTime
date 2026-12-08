@@ -1,5 +1,5 @@
 from datetime import date
-from typing import Literal
+from typing import Literal, get_args, get_origin
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
@@ -65,6 +65,26 @@ class PredictResponse(BaseModel):
     metrics_source: Literal["mlflow", "model_metadata"]
     listing_month: int
     warnings: list[str] = []
+
+
+# ---------- /model-info ----------
+METRICS_NOTE = "Measured on synthetic data, not real sales."
+UNITS = {"mileage": "km", "vehicle_age": "years", "engine_size": "cc",
+         "from_last_service": "days", "turnaround": "days"}
+# Every VehicleInput field with a fixed list of values, read from its Literal type.
+ALLOWED_VALUES = {name: list(get_args(f.annotation)) for name, f in VehicleInput.model_fields.items()
+                  if get_origin(f.annotation) is Literal}
+
+
+class ModelInfoResponse(BaseModel):
+    model: str
+    model_version: str
+    metrics: Metrics
+    metrics_note: str = METRICS_NOTE
+    allowed_values: dict[str, list[str | int]] = ALLOWED_VALUES
+    training_ranges: dict[str, tuple[float, float]] = Field(
+        description="[min, max] seen in training. /predict accepts values outside these, with a warning")
+    units: dict[str, str] = UNITS
 
 
 # ---------- /similar ----------

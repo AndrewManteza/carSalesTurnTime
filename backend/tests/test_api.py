@@ -6,7 +6,7 @@ from sqlalchemy import select
 
 from app import config
 from app.db import Database, Prediction
-from app.features import FEATURES, add_derived_features, listing_month
+from app.features import CATEGORIES, FEATURES, ORDINALS, add_derived_features, listing_month
 from app.model_service import ModelNotLoadedError, TurnaroundModel
 from app.schemas import VehicleInput
 from tests.conftest import BACKEND, VALID_VEHICLE, fake_explainer, text_response, tool_response
@@ -67,6 +67,44 @@ def test_cors_allows_local_frontend(client, origin):
 def test_cors_ignores_other_origins(client):
     r = client.get("/health", headers={"Origin": "http://example.com"})
     assert "access-control-allow-origin" not in r.headers
+
+
+# ---------- /model-info ----------
+def test_model_info(client):
+    r = client.get("/model-info")
+    assert r.status_code == 200
+    body = r.json()
+    meta = json.loads(config.METADATA_PATH.read_text())
+    assert body["model"] == "LassoCV" and body["model_version"] == meta["model_version"]
+    assert body["metrics"] == pytest.approx(meta["metrics"])
+    assert "synthetic" in body["metrics_note"]
+    assert body["units"]["engine_size"] == "cc" and body["units"]["mileage"] == "km"
+
+
+def test_model_info_allowed_values(client):
+    allowed = client.get("/model-info").json()["allowed_values"]
+    assert set(allowed["vehicle_model"]) == {"Bus", "Car", "Motorcycle", "SUV", "Truck", "Van"}
+    assert "Hybrid" not in allowed["fuel_type"]
+    assert allowed["need_maintenance"] == [0, 1]
+    # same values the model was trained on
+    for column, values in {**CATEGORIES, **ORDINALS}.items():
+        assert allowed[column.lower()] == values
+
+
+def test_model_info_ranges_use_api_field_names(client):
+    ranges = client.get("/model-info").json()["training_ranges"]
+    meta = json.loads(config.METADATA_PATH.read_text())["training_ranges"]
+    assert set(ranges) <= set(VehicleInput.model_fields)
+    assert ranges["asking_price"] == meta["Last_Price_Sold"]
+    assert ranges["average_market_price"] == meta["Average_Price_Sold"]
+    assert ranges["from_last_service"] == meta["From last service"]
+
+
+def test_model_info_503_when_model_missing(client, monkeypatch):
+    from app.main import app
+    monkeypatch.setattr(app.state, "model", None)
+    r = client.get("/model-info")
+    assert r.status_code == 503 and r.json()["error"] == "model_unavailable"
 
 
 # ---------- /predict ----------

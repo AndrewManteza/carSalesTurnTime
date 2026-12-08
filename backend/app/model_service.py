@@ -91,6 +91,12 @@ class TurnaroundModel:
     def run_id(self) -> str | None:
         return self.metadata.get("mlflow_run_id")
 
+    @property
+    def training_ranges_by_field(self) -> dict:
+        """Training ranges under the API's field names. Price_Ratio has no API field, so it's left out."""
+        ranges = self.metadata.get("training_ranges", {})
+        return {field: ranges[col] for field, col in FIELD_TO_FEATURE.items() if col in ranges}
+
     def build_features(self, vehicle: VehicleInput) -> tuple[dict, int]:
         row = {FIELD_TO_FEATURE[k]: v for k, v in vehicle.model_dump().items() if k in FIELD_TO_FEATURE}
         month = listing_month(vehicle.listing_date or date.today())

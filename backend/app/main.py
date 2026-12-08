@@ -19,7 +19,7 @@ from .db import Database, Prediction
 from .llm import Explainer, LLMRefusalError, LLMUnavailableError
 from .model_service import TurnaroundModel
 from .schemas import (CompareRequest, CompareResponse, ExplainRequest, ExplainResponse, HealthResponse,
-                      Metrics, PredictResponse, SimilarRequest, SimilarResponse, VehicleInput)
+                      Metrics, ModelInfoResponse, PredictResponse, SimilarRequest, SimilarResponse, VehicleInput)
 
 log = logging.getLogger("turnaround_api")
 
@@ -103,6 +103,12 @@ def health(request: Request):
     ok = model is not None and db_ok
     return HealthResponse(status="ok" if ok else "degraded", model_loaded=model is not None, database_ok=db_ok,
                           model_version=model.version if model else None, detail=request.app.state.startup_errors)
+
+
+@app.get("/model-info", response_model=ModelInfoResponse)
+def model_info(model: TurnaroundModel = Depends(get_model)):
+    return ModelInfoResponse(model=model.name, model_version=model.version, metrics=metrics_of(model),
+                             training_ranges=model.training_ranges_by_field)
 
 
 @app.post("/predict", response_model=PredictResponse, status_code=201)
