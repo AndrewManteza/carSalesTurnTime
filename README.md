@@ -21,7 +21,7 @@ prediction and an LLM provides explanations using two callable tools.
   1. Vehicle Prediction
   2. Prediction Results
 - Existing source vehicle dataset, copied before synthetic columns are
-  generated.
+  generated
 - Synthetic marketplace data generation.
 - Lasso Regression training using `Turnaround_Time` as the target.
 - MLflow experiment tracking.
