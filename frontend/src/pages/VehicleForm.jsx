@@ -6,25 +6,48 @@ import { predictVehicle } from '../api.js';
 const TODAY = new Date().toISOString().split('T')[0];
 
 const INITIAL_FORM = {
-  Vehicle_Model: 'Car',
-  Fuel_Type: 'Petrol',
-  Transmission_Type: 'Automatic',
-  Maintenance_History: 'Good',
-  Tire_Condition: 'Good',
-  Owner_Type: 'First',
-  Mileage: '45000',
-  Vehicle_Age: '4',
-  Reported_Issues: '0',
-  Engine_Size: '2.0',
-  From_last_service: '90',
-  Service_History: '4',
-  Accident_History: '0',
-  Fuel_Efficiency: '30',
-  Need_Maintenance: '0',
-  Average_Price_Sold: '22000',
+  vehicle_model: 'Car',
+  fuel_type: 'Petrol',
+  transmission_type: 'Automatic',
+  maintenance_history: 'Good',
+  tire_condition: 'Good',
+  owner_type: 'First',
+  mileage: '45000',
+  vehicle_age: '4',
+  reported_issues: '0',
+  engine_size: '1600',
+  from_last_service: '90',
+  service_history: '4',
+  accident_history: '0',
+  fuel_efficiency: '15',
+  need_maintenance: '0',
+  average_market_price: '22000',
   asking_price: '21500',
-  Date_Added: TODAY,
+  listing_date: TODAY,
 };
+
+export function toApiVehicle(formData) {
+  return {
+    vehicle_model: formData.vehicle_model,
+    mileage: parseInt(formData.mileage, 10),
+    vehicle_age: parseInt(formData.vehicle_age, 10),
+    reported_issues: parseInt(formData.reported_issues, 10),
+    accident_history: parseInt(formData.accident_history, 10),
+    maintenance_history: formData.maintenance_history,
+    service_history: parseInt(formData.service_history, 10),
+    from_last_service: parseInt(formData.from_last_service, 10),
+    need_maintenance: Number(formData.need_maintenance) === 1 ? 1 : 0,
+    fuel_type: formData.fuel_type,
+    transmission_type: formData.transmission_type,
+    engine_size: parseInt(formData.engine_size, 10),
+    fuel_efficiency: Number(formData.fuel_efficiency),
+    tire_condition: formData.tire_condition,
+    owner_type: formData.owner_type,
+    average_market_price: Number(formData.average_market_price),
+    asking_price: Number(formData.asking_price),
+    listing_date: formData.listing_date,
+  };
+}
 
 export default function VehicleForm({ onPredictionCreated }) {
   const [formData, setFormData] = useState(INITIAL_FORM);
@@ -42,7 +65,7 @@ export default function VehicleForm({ onPredictionCreated }) {
     setLoading(true);
 
     try {
-      const result = await predictVehicle(formData);
+      const result = await predictVehicle(toApiVehicle(formData));
       onPredictionCreated(result);
       navigate('/results');
     } catch {
@@ -60,7 +83,7 @@ export default function VehicleForm({ onPredictionCreated }) {
       <div className="rounded-lg border border-[#3b2418]/20 bg-[#faf5ec] p-6">
         <h1 className="text-2xl font-bold text-[#3b2418]">Vehicle Details</h1>
         <p className="mt-1 text-sm text-[#3b2418]/80">
-          Enter the vehicle information below to estimate turnaround time (using placeholder mock data for now).
+          Enter the vehicle information below to estimate turnaround time.
         </p>
 
         <form onSubmit={handleSubmit} className="mt-6 space-y-6">
@@ -68,186 +91,226 @@ export default function VehicleForm({ onPredictionCreated }) {
             {/* Categorical dropdowns */}
             <Dropdown
               label="Vehicle Model"
-              value={formData.Vehicle_Model}
+              value={formData.vehicle_model}
               options={['Car', 'Van', 'SUV', 'Truck', 'Bus', 'Motorcycle']}
-              onChange={(val) => handleChange('Vehicle_Model', val)}
+              onChange={(val) => handleChange('vehicle_model', val)}
             />
 
             <Dropdown
               label="Fuel Type"
-              value={formData.Fuel_Type}
-              options={['Petrol', 'Diesel', 'Electric', 'Hybrid']}
-              onChange={(val) => handleChange('Fuel_Type', val)}
+              value={formData.fuel_type}
+              options={['Petrol', 'Diesel', 'Electric']}
+              onChange={(val) => handleChange('fuel_type', val)}
             />
 
             <Dropdown
               label="Transmission Type"
-              value={formData.Transmission_Type}
+              value={formData.transmission_type}
               options={['Automatic', 'Manual']}
-              onChange={(val) => handleChange('Transmission_Type', val)}
+              onChange={(val) => handleChange('transmission_type', val)}
             />
 
             {/* Ordinal dropdowns */}
             <Dropdown
               label="Maintenance History"
-              value={formData.Maintenance_History}
+              value={formData.maintenance_history}
               options={['Poor', 'Average', 'Good']}
-              onChange={(val) => handleChange('Maintenance_History', val)}
+              onChange={(val) => handleChange('maintenance_history', val)}
             />
 
             <Dropdown
               label="Tire Condition"
-              value={formData.Tire_Condition}
+              value={formData.tire_condition}
               options={['Worn Out', 'Good', 'New']}
-              onChange={(val) => handleChange('Tire_Condition', val)}
+              onChange={(val) => handleChange('tire_condition', val)}
             />
 
             <Dropdown
               label="Owner Type"
-              value={formData.Owner_Type}
+              value={formData.owner_type}
               options={['First', 'Second', 'Third']}
-              onChange={(val) => handleChange('Owner_Type', val)}
+              onChange={(val) => handleChange('owner_type', val)}
             />
 
-            {/* Listing Date (any date) */}
+            {/* Listing Date */}
             <div>
-              <label className="mb-1 block text-sm font-medium text-[#3b2418]">
+              <label htmlFor="listing_date" className="mb-1 block text-sm font-medium text-[#3b2418]">
                 Listing Date
               </label>
               <input
+                id="listing_date"
                 type="date"
                 max={TODAY}
                 required
-                value={formData.Date_Added}
-                onChange={(e) => handleChange('Date_Added', e.target.value)}
+                value={formData.listing_date}
+                onChange={(e) => handleChange('listing_date', e.target.value)}
                 className={inputClass}
               />
             </div>
 
             <Dropdown
               label="Needs Maintenance"
-              value={formData.Need_Maintenance}
+              value={formData.need_maintenance}
               options={[
                 { label: 'No (0)', value: '0' },
                 { label: 'Yes (1)', value: '1' },
               ]}
-              onChange={(val) => handleChange('Need_Maintenance', val)}
+              onChange={(val) => handleChange('need_maintenance', val)}
             />
 
             {/* Numeric inputs */}
             <div>
-              <label className="mb-1 block text-sm font-medium text-[#3b2418]">Mileage</label>
+              <label htmlFor="mileage" className="mb-1 block text-sm font-medium text-[#3b2418]">
+                Mileage (km)
+              </label>
               <input
+                id="mileage"
                 type="number"
                 min="0"
+                step="1"
                 required
-                value={formData.Mileage}
-                onChange={(e) => handleChange('Mileage', e.target.value)}
+                value={formData.mileage}
+                onChange={(e) => handleChange('mileage', e.target.value)}
                 className={inputClass}
               />
             </div>
 
             <div>
-              <label className="mb-1 block text-sm font-medium text-[#3b2418]">Vehicle Age (years)</label>
+              <label htmlFor="vehicle_age" className="mb-1 block text-sm font-medium text-[#3b2418]">
+                Vehicle Age (years)
+              </label>
               <input
+                id="vehicle_age"
                 type="number"
                 min="0"
+                step="1"
                 required
-                value={formData.Vehicle_Age}
-                onChange={(e) => handleChange('Vehicle_Age', e.target.value)}
+                value={formData.vehicle_age}
+                onChange={(e) => handleChange('vehicle_age', e.target.value)}
                 className={inputClass}
               />
             </div>
 
             <div>
-              <label className="mb-1 block text-sm font-medium text-[#3b2418]">Reported Issues</label>
+              <label htmlFor="reported_issues" className="mb-1 block text-sm font-medium text-[#3b2418]">
+                Reported Issues
+              </label>
               <input
+                id="reported_issues"
                 type="number"
                 min="0"
+                step="1"
                 required
-                value={formData.Reported_Issues}
-                onChange={(e) => handleChange('Reported_Issues', e.target.value)}
+                value={formData.reported_issues}
+                onChange={(e) => handleChange('reported_issues', e.target.value)}
                 className={inputClass}
               />
             </div>
 
             <div>
-              <label className="mb-1 block text-sm font-medium text-[#3b2418]">Engine Size (L)</label>
+              <label htmlFor="engine_size" className="mb-1 block text-sm font-medium text-[#3b2418]">
+                Engine Size (cc)
+              </label>
               <input
+                id="engine_size"
+                type="number"
+                step="1"
+                min="0"
+                required
+                value={formData.engine_size}
+                onChange={(e) => handleChange('engine_size', e.target.value)}
+                className={inputClass}
+              />
+            </div>
+
+            <div>
+              <label htmlFor="from_last_service" className="mb-1 block text-sm font-medium text-[#3b2418]">
+                Days From Last Service
+              </label>
+              <input
+                id="from_last_service"
+                type="number"
+                min="0"
+                step="1"
+                required
+                value={formData.from_last_service}
+                onChange={(e) => handleChange('from_last_service', e.target.value)}
+                className={inputClass}
+              />
+            </div>
+
+            <div>
+              <label htmlFor="service_history" className="mb-1 block text-sm font-medium text-[#3b2418]">
+                Service History (count)
+              </label>
+              <input
+                id="service_history"
+                type="number"
+                min="0"
+                step="1"
+                required
+                value={formData.service_history}
+                onChange={(e) => handleChange('service_history', e.target.value)}
+                className={inputClass}
+              />
+            </div>
+
+            <div>
+              <label htmlFor="accident_history" className="mb-1 block text-sm font-medium text-[#3b2418]">
+                Accident History (count)
+              </label>
+              <input
+                id="accident_history"
+                type="number"
+                min="0"
+                step="1"
+                required
+                value={formData.accident_history}
+                onChange={(e) => handleChange('accident_history', e.target.value)}
+                className={inputClass}
+              />
+            </div>
+
+            <div>
+              <label htmlFor="fuel_efficiency" className="mb-1 block text-sm font-medium text-[#3b2418]">
+                Fuel Efficiency
+              </label>
+              <input
+                id="fuel_efficiency"
                 type="number"
                 step="0.1"
                 min="0"
                 required
-                value={formData.Engine_Size}
-                onChange={(e) => handleChange('Engine_Size', e.target.value)}
+                value={formData.fuel_efficiency}
+                onChange={(e) => handleChange('fuel_efficiency', e.target.value)}
                 className={inputClass}
               />
             </div>
 
             <div>
-              <label className="mb-1 block text-sm font-medium text-[#3b2418]">Days From Last Service</label>
+              <label htmlFor="average_market_price" className="mb-1 block text-sm font-medium text-[#3b2418]">
+                Average Market Price ($)
+              </label>
               <input
-                type="number"
-                min="0"
-                required
-                value={formData.From_last_service}
-                onChange={(e) => handleChange('From_last_service', e.target.value)}
-                className={inputClass}
-              />
-            </div>
-
-            <div>
-              <label className="mb-1 block text-sm font-medium text-[#3b2418]">Service History (count)</label>
-              <input
-                type="number"
-                min="0"
-                required
-                value={formData.Service_History}
-                onChange={(e) => handleChange('Service_History', e.target.value)}
-                className={inputClass}
-              />
-            </div>
-
-            <div>
-              <label className="mb-1 block text-sm font-medium text-[#3b2418]">Accident History (count)</label>
-              <input
-                type="number"
-                min="0"
-                required
-                value={formData.Accident_History}
-                onChange={(e) => handleChange('Accident_History', e.target.value)}
-                className={inputClass}
-              />
-            </div>
-
-            <div>
-              <label className="mb-1 block text-sm font-medium text-[#3b2418]">Fuel Efficiency</label>
-              <input
-                type="number"
-                step="0.1"
-                min="0"
-                required
-                value={formData.Fuel_Efficiency}
-                onChange={(e) => handleChange('Fuel_Efficiency', e.target.value)}
-                className={inputClass}
-              />
-            </div>
-
-            <div>
-              <label className="mb-1 block text-sm font-medium text-[#3b2418]">Average Price Sold ($)</label>
-              <input
+                id="average_market_price"
                 type="number"
                 min="1"
                 required
-                value={formData.Average_Price_Sold}
-                onChange={(e) => handleChange('Average_Price_Sold', e.target.value)}
+                value={formData.average_market_price}
+                onChange={(e) => handleChange('average_market_price', e.target.value)}
                 className={inputClass}
               />
+              <p className="mt-1 text-xs text-[#3b2418]/70">
+                Typical sold price for similar vehicles
+              </p>
             </div>
 
             <div>
-              <label className="mb-1 block text-sm font-medium text-[#3b2418]">Asking Price ($)</label>
+              <label htmlFor="asking_price" className="mb-1 block text-sm font-medium text-[#3b2418]">
+                Asking Price ($)
+              </label>
               <input
+                id="asking_price"
                 type="number"
                 min="1"
                 required
