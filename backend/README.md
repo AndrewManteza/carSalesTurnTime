@@ -25,13 +25,19 @@ Open http://127.0.0.1:8000/docs to try every endpoint. `mlflow ui --backend-stor
 
 Without `DATABASE_URL` the API uses a local SQLite file (`local.db`), which is handy for a quick try but isn't the project database.
 
-Run the tests with `pytest`. They use a temporary SQLite database and a fake LLM, so they need no Postgres password or API key.
+The browser may only call the API from the addresses in `CORS_ORIGINS` (comma-separated, set in `.env`). The default is ports 5173 and 3000 on both `localhost` and `127.0.0.1`. Setting it replaces the default, so when you add the deployed frontend's URL, keep the local ones you still need.
+
+Run the tests with `pytest`. They use a temporary SQLite database and a fake LLM, so they need no Postgres password or API key. GitHub Actions (`.github/workflows/ci.yml`) runs them, plus `ruff check app tests scripts`, on every pull request and on pushes to `main`.
 
 ## The model
 
-`scripts/train_model.py` trains a `LassoCV` pipeline on `data/Full_synthetic.csv` and saves `models/lasso_pipeline.joblib` plus `models/lasso_pipeline.json` (feature list, MLflow run ID, metrics, training ranges). The split is time-based on `Date_Added`: the newest 20% of listings are the test set.
+`scripts/train_model.py` trains a `LassoCV` pipeline on `data/Full_synthetic.csv` and saves `models/lasso_pipeline.joblib` plus `models/lasso_pipeline.json` (feature list, MLflow run ID, metrics, prediction interval, training ranges). The split is time-based on `Date_Added`: the newest 20% of listings are the test set.
 
-Results for `baseline-v2` on the test set: MAE 5.60 days, RMSE 7.04, R² 0.76. The synthetic generator adds random noise with a standard deviation of 7 days, so an RMSE around 7 is close to the best any model can do on this data.
+Results for `baseline-v3` on the test set: MAE 5.60 days, RMSE 7.03, R² 0.76. Predicting the median turnaround of each vehicle type gives MAE 11.65, RMSE 14.42 and R² 0.00; that baseline is its own MLflow run, `median-baseline`. The synthetic generator adds random noise with a standard deviation of 7 days, so an RMSE around 7 is close to the best any model can do on this data.
+
+80% of the test errors fall between -8.85 and +9.22 days (10th and 90th percentile). `/predict` adds those two offsets to the estimate to get its range. `models/residuals.png` plots the errors.
+
+The metadata also has `slow_sale_threshold_days` (55, the 75th percentile of turnaround in the training set). The API doesn't use it until the team agrees on it.
 
 Features (exact training names, in `app/features.py`): Vehicle_Model, Fuel_Type, Transmission_Type, Maintenance_History, Tire_Condition, Owner_Type, Mileage, Reported_Issues, Vehicle_Age, Engine_Size, From last service, Service_History, Accident_History, Fuel_Efficiency, Need_Maintenance, Average_Price_Sold, Last_Price_Sold, Price_Ratio, Listing_Month.
 
@@ -54,8 +60,11 @@ Validates one vehicle, runs the pipeline, saves the input and result in `predict
 {
   "prediction_id": 1,
   "predicted_turnaround_days": 41.0,
+  "range_low_days": 32.1,
+  "range_high_days": 50.2,
+  "range_note": "8 in 10 vehicles in the test data sold within this range of the model's estimate; synthetic data.",
   "model": "LassoCV",
-  "model_version": "baseline-v2",
+  "model_version": "baseline-v3",
   "metrics": {"mae": 5.5951, "rmse": 7.0347, "r2": 0.7616},
   "metrics_source": "mlflow",
   "listing_month": 11,
@@ -64,6 +73,8 @@ Validates one vehicle, runs the pipeline, saves the input and result in `predict
 ```
 
 Metrics are read from the MLflow run at startup. If MLflow can't be reached, the API uses the same numbers copied into the metadata file, and `metrics_source` says `model_metadata`.
+
+`range_low_days` is never below 1. The three range fields are `null` if the loaded model has no prediction interval (anything before `baseline-v3`).
 
 `warnings` lists inputs outside the range the model was trained on (for example mileage over 80,000 km).
 
@@ -93,6 +104,31 @@ Unknown fields are rejected. Every validation error comes back as 422:
 ```json
 {"error": "invalid_input", "details": [{"field": "mileage", "message": "Input should be greater than or equal to 0"}]}
 ```
+
+### GET /predictions/{id}
+
+Returns a stored prediction, so the Results page can be rebuilt without browser storage: `prediction_id`, `created_at` (UTC), `vehicle` (the body sent to `/predict`), `predicted_turnaround_days`, the three range fields, `model`, `model_version`, `metrics` and `warnings`. An unknown ID gives 404 `not_found`.
+
+Warnings aren't stored. The out-of-range ones are rebuilt from the saved model input, but the "raised to 1" warning from `/predict` isn't. If an older model version made the prediction, the range is `null` and a warning says the metrics belong to the current model.
+
+### GET /model-info
+
+What the form and Results page need to know about the model, so the frontend doesn't hard-code it:
+
+```json
+{
+  "model": "LassoCV",
+  "model_version": "baseline-v3",
+  "metrics": {"mae": 5.5951, "rmse": 7.0347, "r2": 0.7616},
+  "baseline_metrics": {"mae": 11.651, "rmse": 14.4209, "r2": -0.0018},
+  "metrics_note": "Measured on synthetic data, not real sales.",
+  "allowed_values": {"vehicle_model": ["Bus", "Car", "..."], "fuel_type": ["Diesel", "Electric", "Petrol"], "...": []},
+  "training_ranges": {"mileage": [30001.0, 80000.0], "engine_size": [800.0, 2500.0], "...": []},
+  "units": {"mileage": "km", "vehicle_age": "years", "engine_size": "cc", "from_last_service": "days", "turnaround": "days"}
+}
+```
+
+`allowed_values` and `training_ranges` use the `/predict` field names. Use the ranges as hints, not hard limits: `/predict` accepts values outside them and adds a warning. Returns 503 `model_unavailable` if the model didn't load.
 
 ### POST /similar
 
@@ -141,7 +177,7 @@ Errors: 404 for an unknown prediction ID, 422 `llm_refused` if Gemini blocks the
 ### GET /health
 
 ```json
-{"status": "ok", "model_loaded": true, "database_ok": true, "model_version": "baseline-v2", "detail": []}
+{"status": "ok", "model_loaded": true, "database_ok": true, "model_version": "baseline-v3", "detail": []}
 ```
 
 `status` is `degraded` if the model didn't load or the database is down, with the reason in `detail`.
@@ -161,5 +197,5 @@ app/
 scripts/
   train_model.py    trains and logs the model
   load_historical.py loads the CSV into the database
-tests/              32 tests
+tests/              47 tests
 ```

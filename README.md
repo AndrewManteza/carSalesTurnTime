@@ -23,7 +23,7 @@ changes or re-estimates it.
 - Synthetic marketplace data generated from an existing vehicle dataset.
 - LassoCV training with MLflow tracking and a Joblib pipeline for inference.
 - FastAPI backend with validation: `/predict`, `/similar`, `/compare`,
-  `/explain`, `/health`.
+  `/explain`, `/predictions/{id}`, `/model-info`, `/health`.
 - PostgreSQL tables for historical (synthetic) vehicles and predictions.
 - LLM explanations with exactly two tools: `get_similar_vehicles` and
   `compare_vehicle_predictions`.
@@ -124,7 +124,8 @@ After regenerating, retrain the model and reload `historical_vehicles`.
   ID). The API refuses to load a model whose feature list differs from
   `features.py`.
 
-Current model `baseline-v2`, test set: **MAE 5.60 days, RMSE 7.04, R² 0.76.**
+Current model `baseline-v3`, test set: **MAE 5.60 days, RMSE 7.03, R² 0.76.**
+Predicting the median for each vehicle type gives MAE 11.65 and R² 0.00.
 Because the generator adds noise with a standard deviation of 7 days, an RMSE
 around 7 is the best any model can reach on this data. Tuning will not improve
 it.
@@ -139,7 +140,9 @@ Full request and response details are in [backend/README.md](backend/README.md).
 
 | Endpoint | Purpose |
 |---|---|
-| `POST /predict` | Validate one vehicle, run the pipeline, save it in `predictions`, return days + metrics |
+| `POST /predict` | Validate one vehicle, run the pipeline, save it in `predictions`, return days, a range and metrics |
+| `GET /predictions/{id}` | Return a stored prediction |
+| `GET /model-info` | Metrics, baseline, allowed values, training ranges and units |
 | `POST /similar` | Nearest rows in `historical_vehicles` by a documented distance rule |
 | `POST /compare` | Order two or more predictions fastest first, with the gaps in days |
 | `POST /explain` | Gemini explains a stored prediction, using the two tools below |
@@ -188,8 +191,8 @@ React (Vite), two screens:
    synthetic data), the `/explain` text, similar vehicles from `/similar`,
    and a comparison from `/compare`.
 
-The backend's default CORS settings allow `http://localhost:5173` and
-`http://localhost:3000`.
+The backend's default CORS settings allow ports 5173 and 3000 on both
+`localhost` and `127.0.0.1`.
 
 ## 9. Local setup
 
