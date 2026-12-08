@@ -1,3 +1,4 @@
+from datetime import datetime
 import json
 
 import pandas as pd
@@ -167,6 +168,34 @@ def test_predict_503_when_model_missing(client):
         assert r.status_code == 503 and r.json()["error"] == "model_unavailable"
     finally:
         app.state.model = saved
+
+
+# ---------- /predictions/{id} ----------
+def test_stored_prediction_matches_predict(client, make_prediction):
+    made = make_prediction(mileage=250_000)
+    r = client.get(f"/predictions/{made['prediction_id']}")
+    assert r.status_code == 200
+    body = r.json()
+    assert body["vehicle"] == {**VALID_VEHICLE, "mileage": 250_000}
+    assert datetime.fromisoformat(body["created_at"]).tzinfo is not None
+    for key in ("prediction_id", "predicted_turnaround_days", "model", "model_version", "metrics", "warnings"):
+        assert body[key] == made[key]
+    assert any("Mileage" in w for w in body["warnings"])
+
+
+def test_stored_prediction_from_older_model_says_so(client, make_prediction, test_db_url):
+    pid = make_prediction()["prediction_id"]
+    with Database(test_db_url).SessionLocal() as s:
+        s.get(Prediction, pid).model_version = "baseline-v1"
+        s.commit()
+    body = client.get(f"/predictions/{pid}").json()
+    assert body["model_version"] == "baseline-v1"
+    assert any("baseline-v1" in w for w in body["warnings"])
+
+
+def test_stored_prediction_unknown_id_404(client):
+    r = client.get("/predictions/999999")
+    assert r.status_code == 404 and r.json()["error"] == "not_found"
 
 
 # ---------- /similar ----------

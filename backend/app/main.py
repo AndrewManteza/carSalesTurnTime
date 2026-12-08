@@ -6,6 +6,7 @@ Car Sale Turn-Time Predictor API.
 """
 from collections.abc import Iterator
 from contextlib import asynccontextmanager
+from datetime import timezone
 import logging
 
 from fastapi import Depends, FastAPI, Request, status
@@ -19,7 +20,8 @@ from .db import Database, Prediction
 from .llm import Explainer, LLMRefusalError, LLMUnavailableError
 from .model_service import TurnaroundModel
 from .schemas import (CompareRequest, CompareResponse, ExplainRequest, ExplainResponse, HealthResponse,
-                      Metrics, ModelInfoResponse, PredictResponse, SimilarRequest, SimilarResponse, VehicleInput)
+                      Metrics, ModelInfoResponse, PredictResponse, SimilarRequest, SimilarResponse,
+                      StoredPredictionResponse, VehicleInput)
 
 log = logging.getLogger("turnaround_api")
 
@@ -136,6 +138,25 @@ def predict(vehicle: VehicleInput, db: Session = Depends(get_db), model: Turnaro
         prediction_id=record.id, predicted_turnaround_days=out.days, model=model.name,
         model_version=model.version, metrics=metrics_of(model), metrics_source=model.metrics_source,
         listing_month=out.listing_month, warnings=out.warnings,
+    )
+
+
+@app.get("/predictions/{prediction_id}", response_model=StoredPredictionResponse)
+def stored_prediction(prediction_id: int, db: Session = Depends(get_db), model: TurnaroundModel = Depends(get_model)):
+    try:
+        p = services.get_prediction(db, prediction_id)
+    except services.NotFoundError as exc:
+        raise APIError(404, "not_found", str(exc))
+
+    warnings = model.out_of_range_warnings(p.model_features)  # not stored, so rebuilt
+    if p.model_version != model.version:
+        warnings.append(f"this prediction was made with {p.model_version}; the metrics are for {model.version}")
+    # SQLite drops the timezone; without one, browsers would read the UTC time as local
+    created_at = p.created_at if p.created_at.tzinfo else p.created_at.replace(tzinfo=timezone.utc)
+    return StoredPredictionResponse(
+        prediction_id=p.id, created_at=created_at, vehicle=p.vehicle,
+        predicted_turnaround_days=p.predicted_turnaround_days, model=p.model_name,
+        model_version=p.model_version, metrics=metrics_of(model), warnings=warnings,
     )
 
 

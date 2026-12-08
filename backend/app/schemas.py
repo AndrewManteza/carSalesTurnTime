@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import date, datetime
 from typing import Literal, get_args, get_origin
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
@@ -64,6 +64,17 @@ class PredictResponse(BaseModel):
     metrics: Metrics
     metrics_source: Literal["mlflow", "model_metadata"]
     listing_month: int
+    warnings: list[str] = []
+
+
+class StoredPredictionResponse(BaseModel):
+    prediction_id: int
+    created_at: datetime
+    vehicle: dict
+    predicted_turnaround_days: float
+    model: str
+    model_version: str
+    metrics: Metrics
     warnings: list[str] = []
 
 
