@@ -36,6 +36,10 @@ FIELD_TO_FEATURE = {
 }
 
 
+RANGE_NOTE = ("8 in 10 vehicles in the test data sold within this range of the model's estimate; "
+              "synthetic data.")
+
+
 class ModelNotLoadedError(RuntimeError):
     pass
 
@@ -111,6 +115,16 @@ class TurnaroundModel:
             if v is not None and not lo <= v <= hi:
                 out.append(f"{col}={v:g} is outside the training range {lo:g}-{hi:g}; treat the estimate with care")
         return out
+
+    def range_for(self, days: float) -> dict:
+        """Range fields for an estimate, from the model's errors on the test set.
+        Empty for a model trained before baseline-v3, which has no interval."""
+        interval = self.metadata.get("prediction_interval")
+        if not interval:
+            return {}
+        return {"range_low_days": round(max(1.0, days + interval["low_offset"]), 1),
+                "range_high_days": round(days + interval["high_offset"], 1),
+                "range_note": RANGE_NOTE}
 
     def predict(self, vehicle: VehicleInput) -> PredictionOutput:
         row, month = self.build_features(vehicle)

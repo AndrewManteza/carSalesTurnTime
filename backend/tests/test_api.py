@@ -136,6 +136,33 @@ def test_out_of_range_input_gets_warning(make_prediction):
     assert any("Mileage" in w for w in body["warnings"])
 
 
+@pytest.mark.parametrize("overrides", [
+    {},
+    {"asking_price": 5000},  # far below market: the estimate is raised to 1 day
+])
+def test_predict_returns_range(make_prediction, overrides):
+    body = make_prediction(**overrides)
+    assert 1 <= body["range_low_days"] <= body["predicted_turnaround_days"] <= body["range_high_days"]
+    assert "synthetic" in body["range_note"]
+
+
+def test_range_uses_offsets_from_training(make_prediction):
+    body = make_prediction()
+    interval = json.loads(config.METADATA_PATH.read_text())["prediction_interval"]
+    days = body["predicted_turnaround_days"]
+    assert body["range_low_days"] == pytest.approx(days + interval["low_offset"], abs=0.051)
+    assert body["range_high_days"] == pytest.approx(days + interval["high_offset"], abs=0.051)
+
+
+def test_predict_works_without_interval(make_prediction, monkeypatch):
+    from app.main import app
+    old = {k: v for k, v in app.state.model.metadata.items() if k != "prediction_interval"}
+    monkeypatch.setattr(app.state.model, "metadata", old)
+    body = make_prediction()
+    assert body["predicted_turnaround_days"] > 0
+    assert body["range_low_days"] is None and body["range_high_days"] is None
+
+
 @pytest.mark.parametrize("overrides, field", [
     ({"mileage": -10}, "mileage"),
     ({"vehicle_age": -1}, "vehicle_age"),
@@ -178,7 +205,8 @@ def test_stored_prediction_matches_predict(client, make_prediction):
     body = r.json()
     assert body["vehicle"] == {**VALID_VEHICLE, "mileage": 250_000}
     assert datetime.fromisoformat(body["created_at"]).tzinfo is not None
-    for key in ("prediction_id", "predicted_turnaround_days", "model", "model_version", "metrics", "warnings"):
+    for key in ("prediction_id", "predicted_turnaround_days", "model", "model_version", "metrics", "warnings",
+                "range_low_days", "range_high_days", "range_note"):
         assert body[key] == made[key]
     assert any("Mileage" in w for w in body["warnings"])
 
@@ -191,6 +219,7 @@ def test_stored_prediction_from_older_model_says_so(client, make_prediction, tes
     body = client.get(f"/predictions/{pid}").json()
     assert body["model_version"] == "baseline-v1"
     assert any("baseline-v1" in w for w in body["warnings"])
+    assert body["range_low_days"] is None
 
 
 def test_stored_prediction_unknown_id_404(client):

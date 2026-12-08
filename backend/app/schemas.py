@@ -59,6 +59,9 @@ class Metrics(BaseModel):
 class PredictResponse(BaseModel):
     prediction_id: int
     predicted_turnaround_days: float
+    range_low_days: float | None = None   # null if the model has no prediction interval
+    range_high_days: float | None = None
+    range_note: str | None = None
     model: str
     model_version: str
     metrics: Metrics
@@ -72,6 +75,9 @@ class StoredPredictionResponse(BaseModel):
     created_at: datetime
     vehicle: dict
     predicted_turnaround_days: float
+    range_low_days: float | None = None   # null if the model has no prediction interval
+    range_high_days: float | None = None
+    range_note: str | None = None
     model: str
     model_version: str
     metrics: Metrics

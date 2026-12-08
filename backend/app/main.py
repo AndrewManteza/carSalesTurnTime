@@ -137,7 +137,7 @@ def predict(vehicle: VehicleInput, db: Session = Depends(get_db), model: Turnaro
     return PredictResponse(
         prediction_id=record.id, predicted_turnaround_days=out.days, model=model.name,
         model_version=model.version, metrics=metrics_of(model), metrics_source=model.metrics_source,
-        listing_month=out.listing_month, warnings=out.warnings,
+        listing_month=out.listing_month, warnings=out.warnings, **model.range_for(out.days),
     )
 
 
@@ -149,14 +149,17 @@ def stored_prediction(prediction_id: int, db: Session = Depends(get_db), model: 
         raise APIError(404, "not_found", str(exc))
 
     warnings = model.out_of_range_warnings(p.model_features)  # not stored, so rebuilt
-    if p.model_version != model.version:
+    if p.model_version == model.version:
+        days_range = model.range_for(p.predicted_turnaround_days)
+    else:  # another model's errors say nothing about this estimate
+        days_range = {}
         warnings.append(f"this prediction was made with {p.model_version}; the metrics are for {model.version}")
     # SQLite drops the timezone; without one, browsers would read the UTC time as local
     created_at = p.created_at if p.created_at.tzinfo else p.created_at.replace(tzinfo=timezone.utc)
     return StoredPredictionResponse(
         prediction_id=p.id, created_at=created_at, vehicle=p.vehicle,
         predicted_turnaround_days=p.predicted_turnaround_days, model=p.model_name,
-        model_version=p.model_version, metrics=metrics_of(model), warnings=warnings,
+        model_version=p.model_version, metrics=metrics_of(model), warnings=warnings, **days_range,
     )
 
 
