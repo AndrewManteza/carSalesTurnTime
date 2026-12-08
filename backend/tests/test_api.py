@@ -78,6 +78,8 @@ def test_model_info(client):
     meta = json.loads(config.METADATA_PATH.read_text())
     assert body["model"] == "LassoCV" and body["model_version"] == meta["model_version"]
     assert body["metrics"] == pytest.approx(meta["metrics"])
+    assert body["baseline_metrics"] == meta["baseline_metrics"]
+    assert body["metrics"]["mae"] < body["baseline_metrics"]["mae"]
     assert "synthetic" in body["metrics_note"]
     assert body["units"]["engine_size"] == "cc" and body["units"]["mileage"] == "km"
 

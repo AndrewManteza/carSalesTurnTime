@@ -97,6 +97,8 @@ class ModelInfoResponse(BaseModel):
     model: str
     model_version: str
     metrics: Metrics
+    baseline_metrics: Metrics | None = Field(
+        default=None, description="Same test set, predicting the median turnaround of each vehicle_model")
     metrics_note: str = METRICS_NOTE
     allowed_values: dict[str, list[str | int]] = ALLOWED_VALUES
     training_ranges: dict[str, tuple[float, float]] = Field(

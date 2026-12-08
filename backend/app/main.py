@@ -110,6 +110,7 @@ def health(request: Request):
 @app.get("/model-info", response_model=ModelInfoResponse)
 def model_info(model: TurnaroundModel = Depends(get_model)):
     return ModelInfoResponse(model=model.name, model_version=model.version, metrics=metrics_of(model),
+                             baseline_metrics=model.metadata.get("baseline_metrics"),
                              training_ranges=model.training_ranges_by_field)
 
 
