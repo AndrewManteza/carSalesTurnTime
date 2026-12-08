@@ -57,6 +57,18 @@ def test_health_ok(client):
     assert body == {**body, "status": "ok", "model_loaded": True, "database_ok": True}
 
 
+# ---------- CORS ----------
+@pytest.mark.parametrize("origin", ["http://localhost:5173", "http://127.0.0.1:5173", "http://127.0.0.1:3000"])
+def test_cors_allows_local_frontend(client, origin):
+    r = client.get("/health", headers={"Origin": origin})
+    assert r.headers["access-control-allow-origin"] == origin
+
+
+def test_cors_ignores_other_origins(client):
+    r = client.get("/health", headers={"Origin": "http://example.com"})
+    assert "access-control-allow-origin" not in r.headers
+
+
 # ---------- /predict ----------
 def test_predict_returns_prediction_and_saves_it(client, test_db_url):
     r = client.post("/predict", json=VALID_VEHICLE)
