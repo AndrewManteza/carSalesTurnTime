@@ -7,13 +7,16 @@ import Results from './pages/results.jsx';
 import About from './pages/about.jsx';
 import Contact from './pages/contact.jsx';
 
-const STORAGE_KEY = 'turnaround_session_predictions';
+const STORAGE_KEY = 'turnaround_session_predictions_v2';
 
 export default function App() {
   const [sessionPredictions, setSessionPredictions] = useState(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
-      return saved ? JSON.parse(saved) : [];
+      const parsed = saved ? JSON.parse(saved) : [];
+      return Array.isArray(parsed)
+        ? parsed.filter((p) => p && p.prediction_id != null)
+        : [];
     } catch {
       return [];
     }
