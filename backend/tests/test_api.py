@@ -1,0 +1,244 @@
+import json
+
+import pandas as pd
+import pytest
+from sqlalchemy import select
+
+from app import config
+from app.db import Database, Prediction
+from app.features import FEATURES, add_derived_features, listing_month
+from app.model_service import ModelNotLoadedError, TurnaroundModel
+from app.schemas import VehicleInput
+from tests.conftest import BACKEND, VALID_VEHICLE, fake_explainer, text_response, tool_response
+
+
+def fields(resp):
+    return {d["field"] for d in resp.json()["details"]}
+
+
+# ---------- model loading ----------
+def test_model_loads_with_training_features():
+    m = TurnaroundModel.load(config.MODEL_PATH, config.METADATA_PATH)
+    assert m.metadata["features"] == FEATURES
+    assert set(m.metrics) == {"mae", "rmse", "r2"}
+
+
+def test_missing_model_file_raises(tmp_path):
+    with pytest.raises(ModelNotLoadedError):
+        TurnaroundModel.load(tmp_path / "x.joblib", tmp_path / "x.json")
+
+
+def test_api_features_match_training_rule():
+    """The row the API builds must equal the row training builds from the same raw data."""
+    m = TurnaroundModel.load(config.MODEL_PATH, config.METADATA_PATH)
+    raw = pd.read_csv(BACKEND / "data" / "Full_synthetic.csv", nrows=1)
+    trained_row = add_derived_features(raw)[FEATURES].iloc[0].to_dict()
+    r = raw.iloc[0]
+    v = VehicleInput(
+        vehicle_model=r.Vehicle_Model, mileage=int(r.Mileage), vehicle_age=int(r.Vehicle_Age),
+        reported_issues=int(r.Reported_Issues), accident_history=int(r.Accident_History),
+        maintenance_history=r.Maintenance_History, service_history=int(r.Service_History),
+        from_last_service=int(r["From last service"]), need_maintenance=int(r.Need_Maintenance),
+        fuel_type=r.Fuel_Type, transmission_type=r.Transmission_Type, engine_size=int(r.Engine_Size),
+        fuel_efficiency=float(r.Fuel_Efficiency), tire_condition=r.Tire_Condition, owner_type=r.Owner_Type,
+        average_market_price=float(r.Average_Price_Sold), asking_price=float(r.Last_Price_Sold),
+        listing_date=pd.Timestamp(r.Date_Added).date())
+    api_row, _ = m.build_features(v)
+    assert api_row == pytest.approx(trained_row)
+
+
+def test_listing_month_rule():
+    assert listing_month("2025-02-28") == 2
+
+
+# ---------- /health ----------
+def test_health_ok(client):
+    body = client.get("/health").json()
+    assert body == {**body, "status": "ok", "model_loaded": True, "database_ok": True}
+
+
+# ---------- /predict ----------
+def test_predict_returns_prediction_and_saves_it(client, test_db_url):
+    r = client.post("/predict", json=VALID_VEHICLE)
+    assert r.status_code == 201
+    body = r.json()
+    meta = json.loads(config.METADATA_PATH.read_text())
+    assert body["model"] == "LassoCV" and body["model_version"] == meta["model_version"]
+    assert body["predicted_turnaround_days"] > 0
+    assert body["listing_month"] == 3
+    assert body["metrics"] == pytest.approx(meta["metrics"], abs=1e-3)
+
+    with Database(test_db_url).SessionLocal() as s:
+        saved = s.scalar(select(Prediction).where(Prediction.id == body["prediction_id"]))
+    assert saved.predicted_turnaround_days == body["predicted_turnaround_days"]
+    assert saved.vehicle["vehicle_model"] == "Car"
+
+
+def test_more_issues_means_longer_turnaround(make_prediction):
+    low = make_prediction(reported_issues=0)["predicted_turnaround_days"]
+    high = make_prediction(reported_issues=5)["predicted_turnaround_days"]
+    assert high > low
+
+
+def test_out_of_range_input_gets_warning(make_prediction):
+    body = make_prediction(mileage=250_000)
+    assert any("Mileage" in w for w in body["warnings"])
+
+
+@pytest.mark.parametrize("overrides, field", [
+    ({"mileage": -10}, "mileage"),
+    ({"vehicle_age": -1}, "vehicle_age"),
+    ({"vehicle_model": "Spaceship"}, "vehicle_model"),
+    ({"fuel_type": "Hydrogen"}, "fuel_type"),
+    ({"need_maintenance": 2}, "need_maintenance"),
+    ({"asking_price": 0}, "asking_price"),
+    ({"listing_date": "2030-01-01"}, "listing_date"),
+    ({"colour": "red"}, "colour"),
+])
+def test_predict_rejects_invalid_values(client, overrides, field):
+    r = client.post("/predict", json={**VALID_VEHICLE, **overrides})
+    assert r.status_code == 422
+    assert r.json()["error"] == "invalid_input"
+    assert field in fields(r)
+
+
+def test_predict_rejects_missing_field(client):
+    body = {k: v for k, v in VALID_VEHICLE.items() if k != "mileage"}
+    r = client.post("/predict", json=body)
+    assert r.status_code == 422
+    assert {"field": "mileage", "message": "required field is missing"} in r.json()["details"]
+
+
+def test_predict_503_when_model_missing(client):
+    from app.main import app
+    saved, app.state.model = app.state.model, None
+    try:
+        r = client.post("/predict", json=VALID_VEHICLE)
+        assert r.status_code == 503 and r.json()["error"] == "model_unavailable"
+    finally:
+        app.state.model = saved
+
+
+# ---------- /similar ----------
+def test_similar_returns_closest_same_model(client):
+    r = client.post("/similar", json={"vehicle": VALID_VEHICLE, "limit": 5})
+    assert r.status_code == 200
+    body = r.json()
+    assert body["count"] == 5
+    assert all(v["vehicle_model"] == "Car" for v in body["results"])
+    dists = [v["distance"] for v in body["results"]]
+    assert dists == sorted(dists)
+    assert all("turnaround_time" in v for v in body["results"])
+
+
+def test_similar_excludes_the_vehicle_itself(client):
+    first = client.post("/similar", json={"vehicle": VALID_VEHICLE, "limit": 1}).json()["results"][0]
+    r = client.post("/similar", json={"vehicle": first, "limit": 3,
+                                      "exclude_historical_id": first["historical_id"]})
+    assert first["historical_id"] not in [v["historical_id"] for v in r.json()["results"]]
+
+
+def test_similar_validates_limit(client):
+    r = client.post("/similar", json={"vehicle": VALID_VEHICLE, "limit": 0})
+    assert r.status_code == 422 and "limit" in fields(r)
+
+
+# ---------- /compare ----------
+def test_compare_by_ids_orders_fastest_first(client, make_prediction):
+    slow = make_prediction(reported_issues=5, accident_history=3)
+    fast = make_prediction(reported_issues=0, accident_history=0)
+    r = client.post("/compare", json={"prediction_ids": [slow["prediction_id"], fast["prediction_id"]]})
+    assert r.status_code == 200
+    body = r.json()
+    assert body["fastest"]["prediction_id"] == fast["prediction_id"]
+    assert body["slowest"]["prediction_id"] == slow["prediction_id"]
+    assert body["difference_days"] == pytest.approx(
+        slow["predicted_turnaround_days"] - fast["predicted_turnaround_days"], abs=0.05)
+
+
+def test_compare_with_results(client):
+    r = client.post("/compare", json={"predictions": [
+        {"label": "A", "predicted_turnaround_days": 40.0},
+        {"label": "B", "predicted_turnaround_days": 31.5},
+        {"label": "C", "predicted_turnaround_days": 52.0}]})
+    body = r.json()
+    assert [i["label"] for i in body["ordered"]] == ["B", "A", "C"]
+    assert body["difference_days"] == 20.5
+
+
+@pytest.mark.parametrize("payload", [
+    {"prediction_ids": [1]},
+    {"prediction_ids": [1, 1]},
+    {},
+    {"prediction_ids": [1, 2], "predictions": [{"predicted_turnaround_days": 3}, {"predicted_turnaround_days": 4}]},
+])
+def test_compare_rejects_bad_input(client, payload):
+    assert client.post("/compare", json=payload).status_code == 422
+
+
+def test_compare_unknown_id_404(client, make_prediction):
+    p = make_prediction()
+    r = client.post("/compare", json={"prediction_ids": [p["prediction_id"], 999999]})
+    assert r.status_code == 404
+
+
+# ---------- /explain ----------
+def test_explain_runs_tool_and_returns_text(client, make_prediction):
+    from app.main import app
+    p = make_prediction()
+    app.state.explainer, calls = fake_explainer(
+        tool_response(("get_similar_vehicles", {"limit": 3})),
+        text_response("This car should take about the predicted time to sell."),
+    )
+    r = client.post("/explain", json={"prediction_id": p["prediction_id"]})
+    assert r.status_code == 200, r.text
+    body = r.json()
+    assert body["explanation"].startswith("This car")
+    assert body["predicted_turnaround_days"] == p["predicted_turnaround_days"]
+    assert body["tool_calls"][0]["tool"] == "get_similar_vehicles"
+    assert len(body["tool_calls"][0]["output"]["results"]) == 3
+    # the prediction the LLM saw is the stored one
+    prompt = calls.calls[0]["contents"][0].parts[0].text
+    assert str(p["predicted_turnaround_days"]) in prompt
+    # the model is told the data's units (mileage is km, not miles)
+    system = calls.calls[0]["config"].system_instruction
+    assert "kilometres" in system and "never \"miles\"" in system
+    # second request carries the tool result back
+    tool_reply = calls.calls[1]["contents"][-1]
+    assert tool_reply.role == "user"
+    assert tool_reply.parts[0].function_response.name == "get_similar_vehicles"
+
+
+def test_explain_compare_tool_only_allows_requested_ids(client, make_prediction):
+    from app.main import app
+    a, b, other = make_prediction(), make_prediction(vehicle_age=9), make_prediction(mileage=70000)
+    app.state.explainer, calls = fake_explainer(
+        tool_response(("compare_vehicle_predictions", {"prediction_ids": [a["prediction_id"], other["prediction_id"]]})),
+        tool_response(("compare_vehicle_predictions", {"prediction_ids": [a["prediction_id"], b["prediction_id"]]})),
+        text_response("Car A is quicker."),
+    )
+    r = client.post("/explain", json={"prediction_id": a["prediction_id"],
+                                      "compare_with_prediction_ids": [b["prediction_id"]]})
+    assert r.status_code == 200
+    first_result = calls.calls[1]["contents"][-1]
+    assert first_result.role == "user"
+    assert first_result.parts[0].function_response.name == "compare_vehicle_predictions"
+    assert [t["tool"] for t in r.json()["tool_calls"]] == ["compare_vehicle_predictions"]
+
+
+def test_explain_unknown_prediction_404(client):
+    assert client.post("/explain", json={"prediction_id": 999999}).status_code == 404
+
+
+def test_explain_reports_llm_unavailable(client, make_prediction):
+    from types import SimpleNamespace
+    from app.llm import Explainer, LLMUnavailableError
+    from app.main import app
+
+    class Broken:
+        def generate_content(self, **kwargs):
+            raise LLMUnavailableError("LLM API key is missing or invalid")
+
+    app.state.explainer = Explainer("x", client=SimpleNamespace(models=Broken()))
+    r = client.post("/explain", json={"prediction_id": make_prediction()["prediction_id"]})
+    assert r.status_code == 503 and r.json()["error"] == "llm_unavailable"
