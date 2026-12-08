@@ -1,0 +1,24 @@
+@import "tailwindcss";
+
+/* Custom display font utility for the landing-page wordmark only */
+@theme {
+  --font-display: "Unbounded", sans-serif;
+}
+
+/* Global theme colors and horizontal-overflow protection */
+html,
+body {
+  background-color: #f2e8da;
+  color: #3b2418;
+  overflow-x: hidden;
+  margin: 0;
+  padding: 0;
+}
+
+/* Sakuga Tabs theme variables */
+sakuga-tabs {
+  --sk-bg: #faf5ec;
+  --sk-text: #3b2418;
+  --sk-accent: #3b2418;
+  --sk-border: rgba(59, 36, 24, 0.2);
+}
