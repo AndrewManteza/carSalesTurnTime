@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Dropdown from '../components/Dropdown.jsx';
-import { predictVehicle } from '../api.js';
+import { predict } from '../api.js';
 
 const TODAY = new Date().toISOString().split('T')[0];
 
@@ -53,23 +53,50 @@ export default function VehicleForm({ onPredictionCreated }) {
   const [formData, setFormData] = useState(INITIAL_FORM);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [fieldErrors, setFieldErrors] = useState({});
   const navigate = useNavigate();
 
   function handleChange(name, value) {
     setFormData((prev) => ({ ...prev, [name]: value }));
+    if (fieldErrors[name]) {
+      setFieldErrors((prev) => {
+        const next = { ...prev };
+        delete next[name];
+        return next;
+      });
+    }
   }
 
   async function handleSubmit(e) {
     e.preventDefault();
     setError('');
+    setFieldErrors({});
     setLoading(true);
 
     try {
-      const result = await predictVehicle(toApiVehicle(formData));
-      onPredictionCreated(result);
+      const vehicle = toApiVehicle(formData);
+      const predictResponse = await predict(vehicle);
+      onPredictionCreated({
+        ...predictResponse,
+        vehicle,
+        createdAt: new Date().toISOString(),
+      });
       navigate('/results');
-    } catch {
-      setError('Something went wrong while predicting. Please try again.');
+    } catch (err) {
+      if (err.status === 422 && err.code === 'invalid_input' && Array.isArray(err.details)) {
+        const nextFieldErrors = {};
+        for (const item of err.details) {
+          if (item.field) {
+            nextFieldErrors[item.field] = item.message;
+          }
+        }
+        setFieldErrors(nextFieldErrors);
+        setError('Please fix the highlighted fields below.');
+      } else if (!err.status) {
+        setError("Can't reach the prediction service. Is the backend running?");
+      } else {
+        setError(err.message || 'Something went wrong while predicting. Please try again.');
+      }
     } finally {
       setLoading(false);
     }
@@ -89,48 +116,78 @@ export default function VehicleForm({ onPredictionCreated }) {
         <form onSubmit={handleSubmit} className="mt-6 space-y-6">
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {/* Categorical dropdowns */}
-            <Dropdown
-              label="Vehicle Model"
-              value={formData.vehicle_model}
-              options={['Car', 'Van', 'SUV', 'Truck', 'Bus', 'Motorcycle']}
-              onChange={(val) => handleChange('vehicle_model', val)}
-            />
+            <div>
+              <Dropdown
+                label="Vehicle Model"
+                value={formData.vehicle_model}
+                options={['Car', 'Van', 'SUV', 'Truck', 'Bus', 'Motorcycle']}
+                onChange={(val) => handleChange('vehicle_model', val)}
+              />
+              {fieldErrors.vehicle_model && (
+                <p className="mt-1 text-xs text-red-700">{fieldErrors.vehicle_model}</p>
+              )}
+            </div>
 
-            <Dropdown
-              label="Fuel Type"
-              value={formData.fuel_type}
-              options={['Petrol', 'Diesel', 'Electric']}
-              onChange={(val) => handleChange('fuel_type', val)}
-            />
+            <div>
+              <Dropdown
+                label="Fuel Type"
+                value={formData.fuel_type}
+                options={['Petrol', 'Diesel', 'Electric']}
+                onChange={(val) => handleChange('fuel_type', val)}
+              />
+              {fieldErrors.fuel_type && (
+                <p className="mt-1 text-xs text-red-700">{fieldErrors.fuel_type}</p>
+              )}
+            </div>
 
-            <Dropdown
-              label="Transmission Type"
-              value={formData.transmission_type}
-              options={['Automatic', 'Manual']}
-              onChange={(val) => handleChange('transmission_type', val)}
-            />
+            <div>
+              <Dropdown
+                label="Transmission Type"
+                value={formData.transmission_type}
+                options={['Automatic', 'Manual']}
+                onChange={(val) => handleChange('transmission_type', val)}
+              />
+              {fieldErrors.transmission_type && (
+                <p className="mt-1 text-xs text-red-700">{fieldErrors.transmission_type}</p>
+              )}
+            </div>
 
             {/* Ordinal dropdowns */}
-            <Dropdown
-              label="Maintenance History"
-              value={formData.maintenance_history}
-              options={['Poor', 'Average', 'Good']}
-              onChange={(val) => handleChange('maintenance_history', val)}
-            />
+            <div>
+              <Dropdown
+                label="Maintenance History"
+                value={formData.maintenance_history}
+                options={['Poor', 'Average', 'Good']}
+                onChange={(val) => handleChange('maintenance_history', val)}
+              />
+              {fieldErrors.maintenance_history && (
+                <p className="mt-1 text-xs text-red-700">{fieldErrors.maintenance_history}</p>
+              )}
+            </div>
 
-            <Dropdown
-              label="Tire Condition"
-              value={formData.tire_condition}
-              options={['Worn Out', 'Good', 'New']}
-              onChange={(val) => handleChange('tire_condition', val)}
-            />
+            <div>
+              <Dropdown
+                label="Tire Condition"
+                value={formData.tire_condition}
+                options={['Worn Out', 'Good', 'New']}
+                onChange={(val) => handleChange('tire_condition', val)}
+              />
+              {fieldErrors.tire_condition && (
+                <p className="mt-1 text-xs text-red-700">{fieldErrors.tire_condition}</p>
+              )}
+            </div>
 
-            <Dropdown
-              label="Owner Type"
-              value={formData.owner_type}
-              options={['First', 'Second', 'Third']}
-              onChange={(val) => handleChange('owner_type', val)}
-            />
+            <div>
+              <Dropdown
+                label="Owner Type"
+                value={formData.owner_type}
+                options={['First', 'Second', 'Third']}
+                onChange={(val) => handleChange('owner_type', val)}
+              />
+              {fieldErrors.owner_type && (
+                <p className="mt-1 text-xs text-red-700">{fieldErrors.owner_type}</p>
+              )}
+            </div>
 
             {/* Listing Date */}
             <div>
@@ -146,17 +203,25 @@ export default function VehicleForm({ onPredictionCreated }) {
                 onChange={(e) => handleChange('listing_date', e.target.value)}
                 className={inputClass}
               />
+              {fieldErrors.listing_date && (
+                <p className="mt-1 text-xs text-red-700">{fieldErrors.listing_date}</p>
+              )}
             </div>
 
-            <Dropdown
-              label="Needs Maintenance"
-              value={formData.need_maintenance}
-              options={[
-                { label: 'No (0)', value: '0' },
-                { label: 'Yes (1)', value: '1' },
-              ]}
-              onChange={(val) => handleChange('need_maintenance', val)}
-            />
+            <div>
+              <Dropdown
+                label="Needs Maintenance"
+                value={formData.need_maintenance}
+                options={[
+                  { label: 'No (0)', value: '0' },
+                  { label: 'Yes (1)', value: '1' },
+                ]}
+                onChange={(val) => handleChange('need_maintenance', val)}
+              />
+              {fieldErrors.need_maintenance && (
+                <p className="mt-1 text-xs text-red-700">{fieldErrors.need_maintenance}</p>
+              )}
+            </div>
 
             {/* Numeric inputs */}
             <div>
@@ -173,6 +238,9 @@ export default function VehicleForm({ onPredictionCreated }) {
                 onChange={(e) => handleChange('mileage', e.target.value)}
                 className={inputClass}
               />
+              {fieldErrors.mileage && (
+                <p className="mt-1 text-xs text-red-700">{fieldErrors.mileage}</p>
+              )}
             </div>
 
             <div>
@@ -189,6 +257,9 @@ export default function VehicleForm({ onPredictionCreated }) {
                 onChange={(e) => handleChange('vehicle_age', e.target.value)}
                 className={inputClass}
               />
+              {fieldErrors.vehicle_age && (
+                <p className="mt-1 text-xs text-red-700">{fieldErrors.vehicle_age}</p>
+              )}
             </div>
 
             <div>
@@ -205,6 +276,9 @@ export default function VehicleForm({ onPredictionCreated }) {
                 onChange={(e) => handleChange('reported_issues', e.target.value)}
                 className={inputClass}
               />
+              {fieldErrors.reported_issues && (
+                <p className="mt-1 text-xs text-red-700">{fieldErrors.reported_issues}</p>
+              )}
             </div>
 
             <div>
@@ -221,6 +295,9 @@ export default function VehicleForm({ onPredictionCreated }) {
                 onChange={(e) => handleChange('engine_size', e.target.value)}
                 className={inputClass}
               />
+              {fieldErrors.engine_size && (
+                <p className="mt-1 text-xs text-red-700">{fieldErrors.engine_size}</p>
+              )}
             </div>
 
             <div>
@@ -237,6 +314,9 @@ export default function VehicleForm({ onPredictionCreated }) {
                 onChange={(e) => handleChange('from_last_service', e.target.value)}
                 className={inputClass}
               />
+              {fieldErrors.from_last_service && (
+                <p className="mt-1 text-xs text-red-700">{fieldErrors.from_last_service}</p>
+              )}
             </div>
 
             <div>
@@ -253,6 +333,9 @@ export default function VehicleForm({ onPredictionCreated }) {
                 onChange={(e) => handleChange('service_history', e.target.value)}
                 className={inputClass}
               />
+              {fieldErrors.service_history && (
+                <p className="mt-1 text-xs text-red-700">{fieldErrors.service_history}</p>
+              )}
             </div>
 
             <div>
@@ -269,6 +352,9 @@ export default function VehicleForm({ onPredictionCreated }) {
                 onChange={(e) => handleChange('accident_history', e.target.value)}
                 className={inputClass}
               />
+              {fieldErrors.accident_history && (
+                <p className="mt-1 text-xs text-red-700">{fieldErrors.accident_history}</p>
+              )}
             </div>
 
             <div>
@@ -285,6 +371,9 @@ export default function VehicleForm({ onPredictionCreated }) {
                 onChange={(e) => handleChange('fuel_efficiency', e.target.value)}
                 className={inputClass}
               />
+              {fieldErrors.fuel_efficiency && (
+                <p className="mt-1 text-xs text-red-700">{fieldErrors.fuel_efficiency}</p>
+              )}
             </div>
 
             <div>
@@ -303,6 +392,9 @@ export default function VehicleForm({ onPredictionCreated }) {
               <p className="mt-1 text-xs text-[#3b2418]/70">
                 Typical sold price for similar vehicles
               </p>
+              {fieldErrors.average_market_price && (
+                <p className="mt-1 text-xs text-red-700">{fieldErrors.average_market_price}</p>
+              )}
             </div>
 
             <div>
@@ -318,6 +410,9 @@ export default function VehicleForm({ onPredictionCreated }) {
                 onChange={(e) => handleChange('asking_price', e.target.value)}
                 className={inputClass}
               />
+              {fieldErrors.asking_price && (
+                <p className="mt-1 text-xs text-red-700">{fieldErrors.asking_price}</p>
+              )}
             </div>
           </div>
 
