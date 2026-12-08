@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const RECEIVER_EMAIL = 'xettrianush@gmail.com';
+const FORM_URL =
+  import.meta.env.VITE_FORMSPREE_URL || 'https://formspree.io/f/mwlbpbae';
 
 // Fallback coordinates: Lambton College, Sarnia, ON
 const DEFAULT_COORDS = { lat: 42.9765, lng: -82.3469 };
@@ -14,9 +16,8 @@ function buildOsmEmbedUrl(lat, lng) {
 
 export default function Contact() {
   const [form, setForm] = useState({ name: '', email: '', message: '' });
-  const [error, setError] = useState('');
-  const [sending, setSending] = useState(false);
-  const [sent, setSent] = useState(false);
+  const [errors, setErrors] = useState({});
+  const [status, setStatus] = useState('idle'); // idle | sending | success | error
 
   const [coords, setCoords] = useState(DEFAULT_COORDS);
   const [locationStatus, setLocationStatus] = useState('Locating...');
@@ -45,28 +46,32 @@ export default function Contact() {
   function handleChange(e) {
     const { name, value } = e.target;
     setForm((prev) => ({ ...prev, [name]: value }));
-    if (error) setError('');
+    if (errors[name]) {
+      setErrors((prev) => ({ ...prev, [name]: '' }));
+    }
+  }
+
+  function validate() {
+    const newErrors = {};
+    if (!form.name.trim()) newErrors.name = 'Please enter your name.';
+    if (!EMAIL_REGEX.test(form.email.trim())) {
+      newErrors.email = 'Please enter a valid email address.';
+    }
+    if (form.message.trim().length < 10) {
+      newErrors.message = 'Message must be at least 10 characters.';
+    }
+    return newErrors;
   }
 
   async function handleSubmit(e) {
     e.preventDefault();
-    const trimmedEmail = form.email.trim();
+    const newErrors = validate();
+    setErrors(newErrors);
+    if (Object.keys(newErrors).length > 0) return;
 
-    if (!form.name.trim() || !trimmedEmail || !form.message.trim()) {
-      setError('Please fill in your name, email address, and message.');
-      return;
-    }
-    if (!EMAIL_REGEX.test(trimmedEmail)) {
-      setError('Please enter a valid email address (for example: name@example.com).');
-      return;
-    }
-
-    setSending(true);
-    setError('');
-    setSent(false);
-
+    setStatus('sending');
     try {
-      const response = await fetch(`https://formsubmit.co/ajax/${RECEIVER_EMAIL}`, {
+      const res = await fetch(FORM_URL, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -74,22 +79,19 @@ export default function Contact() {
         },
         body: JSON.stringify({
           name: form.name.trim(),
-          email: trimmedEmail,
+          email: form.email.trim(),
           message: form.message.trim(),
-          _subject: 'New Contact Message — Car Sale Turnaround-Time Predictor',
         }),
       });
 
-      if (!response.ok) {
-        throw new Error('Could not send your message. Please try again.');
+      if (res.ok) {
+        setStatus('success');
+        setForm({ name: '', email: '', message: '' });
+      } else {
+        setStatus('error');
       }
-
-      setSent(true);
-      setForm({ name: '', email: '', message: '' });
-    } catch (err) {
-      setError(err.message || 'Something went wrong while sending your message.');
-    } finally {
-      setSending(false);
+    } catch {
+      setStatus('error');
     }
   }
 
@@ -129,7 +131,12 @@ export default function Contact() {
                 <h2 className="text-xs font-semibold tracking-wider text-[#f2e8da]/70 uppercase">
                   Email
                 </h2>
-                <p className="mt-1 break-all">{RECEIVER_EMAIL}</p>
+                <a
+                  href={`mailto:${RECEIVER_EMAIL}`}
+                  className="mt-1 inline-block break-all underline-offset-2 hover:underline"
+                >
+                  {RECEIVER_EMAIL}
+                </a>
               </div>
 
               <div>
@@ -148,74 +155,83 @@ export default function Contact() {
           <div className="md:col-span-7 md:pl-4">
             <h2 className="text-xl font-bold text-[#f2e8da]">Send A Message</h2>
 
-            <form onSubmit={handleSubmit} className="mt-4 space-y-4">
-              <div>
-                <label htmlFor="contact-name" className="sr-only">
-                  Name
-                </label>
-                <input
-                  id="contact-name"
-                  name="name"
-                  type="text"
-                  value={form.name}
-                  onChange={handleChange}
-                  placeholder="Name"
-                  className="min-h-[44px] w-full rounded-md border border-[#f2e8da]/25 bg-[#f2e8da]/10 px-3 py-2 text-sm text-[#f2e8da] placeholder-[#f2e8da]/60 focus:border-[#f2e8da] focus:outline-none"
-                />
+            {status === 'success' ? (
+              <div className="mt-4 rounded-md border border-green-300/40 bg-green-900/40 p-4 text-sm text-green-100">
+                Your message has been sent successfully, we will reach out to you soon.
               </div>
+            ) : (
+              <form onSubmit={handleSubmit} noValidate className="mt-4 space-y-4">
+                <div>
+                  <label htmlFor="contact-name" className="sr-only">
+                    Name
+                  </label>
+                  <input
+                    id="contact-name"
+                    name="name"
+                    type="text"
+                    value={form.name}
+                    onChange={handleChange}
+                    placeholder="Name"
+                    className="min-h-[44px] w-full rounded-md border border-[#f2e8da]/25 bg-[#f2e8da]/10 px-3 py-2 text-sm text-[#f2e8da] placeholder-[#f2e8da]/60 focus:border-[#f2e8da] focus:outline-none"
+                  />
+                  {errors.name && (
+                    <p className="mt-1 text-xs text-red-200">{errors.name}</p>
+                  )}
+                </div>
 
-              <div>
-                <label htmlFor="contact-email" className="sr-only">
-                  Email Address
-                </label>
-                <input
-                  id="contact-email"
-                  name="email"
-                  type="email"
-                  value={form.email}
-                  onChange={handleChange}
-                  placeholder="Email Address"
-                  className="min-h-[44px] w-full rounded-md border border-[#f2e8da]/25 bg-[#f2e8da]/10 px-3 py-2 text-sm text-[#f2e8da] placeholder-[#f2e8da]/60 focus:border-[#f2e8da] focus:outline-none"
-                />
-              </div>
+                <div>
+                  <label htmlFor="contact-email" className="sr-only">
+                    Email Address
+                  </label>
+                  <input
+                    id="contact-email"
+                    name="email"
+                    type="email"
+                    value={form.email}
+                    onChange={handleChange}
+                    placeholder="Email Address"
+                    className="min-h-[44px] w-full rounded-md border border-[#f2e8da]/25 bg-[#f2e8da]/10 px-3 py-2 text-sm text-[#f2e8da] placeholder-[#f2e8da]/60 focus:border-[#f2e8da] focus:outline-none"
+                  />
+                  {errors.email && (
+                    <p className="mt-1 text-xs text-red-200">{errors.email}</p>
+                  )}
+                </div>
 
-              <div>
-                <label htmlFor="contact-message" className="sr-only">
-                  Message
-                </label>
-                <textarea
-                  id="contact-message"
-                  name="message"
-                  rows={4}
-                  value={form.message}
-                  onChange={handleChange}
-                  placeholder="Message"
-                  className="w-full rounded-md border border-[#f2e8da]/25 bg-[#f2e8da]/10 px-3 py-2 text-sm text-[#f2e8da] placeholder-[#f2e8da]/60 focus:border-[#f2e8da] focus:outline-none"
-                />
-              </div>
+                <div>
+                  <label htmlFor="contact-message" className="sr-only">
+                    Message
+                  </label>
+                  <textarea
+                    id="contact-message"
+                    name="message"
+                    rows={4}
+                    value={form.message}
+                    onChange={handleChange}
+                    placeholder="Message (at least 10 characters)"
+                    className="w-full rounded-md border border-[#f2e8da]/25 bg-[#f2e8da]/10 px-3 py-2 text-sm text-[#f2e8da] placeholder-[#f2e8da]/60 focus:border-[#f2e8da] focus:outline-none"
+                  />
+                  {errors.message && (
+                    <p className="mt-1 text-xs text-red-200">{errors.message}</p>
+                  )}
+                </div>
 
-              {error && (
-                <p className="rounded-md border border-red-300/40 bg-red-900/40 px-3 py-2 text-xs text-red-100">
-                  {error}
-                </p>
-              )}
+                {status === 'error' && (
+                  <p className="rounded-md border border-red-300/40 bg-red-900/40 px-3 py-2 text-xs text-red-100">
+                    Something went wrong. Please try again.
+                  </p>
+                )}
 
-              {sent && (
-                <p className="rounded-md border border-green-300/40 bg-green-900/40 px-3 py-2 text-xs text-green-100">
-                  Message sent! We will get back to you soon.
-                </p>
-              )}
-
-              <div className="flex justify-end">
-                <button
-                  type="submit"
-                  disabled={sending}
-                  className="min-h-[44px] rounded-md border border-[#f2e8da] bg-[#f2e8da] px-6 py-2 text-xs font-bold tracking-wider text-[#3b2418] uppercase transition-colors duration-200 hover:bg-transparent hover:text-[#f2e8da] disabled:opacity-60"
-                >
-                  {sending ? 'Sending...' : 'Send Message'}
-                </button>
-              </div>
-            </form>
+                <div className="flex justify-end">
+                  <button
+                    type="submit"
+                    disabled={status === 'sending'}
+                    className="min-h-[44px] rounded-md border border-[#f2e8da] bg-[#f2e8da] px-6 py-2 text-xs font-bold tracking-wider text-[#3b2418] uppercase transition-colors duration-200 hover:bg-transparent hover:text-[#f2e8da] disabled:opacity-60"
+                  >
+                    {status === 'sending' ? 'Sending...' : 'Send Message'}
+                  </button>
+                </div>
+              </form>
+            )}
           </div>
         </div>
       </div>
