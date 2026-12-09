@@ -188,7 +188,9 @@ def test_explain_runs_tool_and_returns_text(client, make_prediction):
     p = make_prediction()
     app.state.explainer, calls = fake_explainer(
         tool_response(("get_similar_vehicles", {"limit": 3})),
-        text_response("This car should take about the predicted time to sell."),
+                text_response(
+            f"This car is predicted to take {p['predicted_turnaround_days']} days to sell."
+        ),
     )
     r = client.post("/explain", json={"prediction_id": p["prediction_id"]})
     assert r.status_code == 200, r.text
@@ -215,7 +217,8 @@ def test_explain_compare_tool_only_allows_requested_ids(client, make_prediction)
     app.state.explainer, calls = fake_explainer(
         tool_response(("compare_vehicle_predictions", {"prediction_ids": [a["prediction_id"], other["prediction_id"]]})),
         tool_response(("compare_vehicle_predictions", {"prediction_ids": [a["prediction_id"], b["prediction_id"]]})),
-        text_response("Car A is quicker."),
+        text_response(f"Car A is quicker, with a stored estimate of {a['predicted_turnaround_days']} days."
+        ),
     )
     r = client.post("/explain", json={"prediction_id": a["prediction_id"],
                                       "compare_with_prediction_ids": [b["prediction_id"]]})
@@ -223,7 +226,11 @@ def test_explain_compare_tool_only_allows_requested_ids(client, make_prediction)
     first_result = calls.calls[1]["contents"][-1]
     assert first_result.role == "user"
     assert first_result.parts[0].function_response.name == "compare_vehicle_predictions"
-    assert [t["tool"] for t in r.json()["tool_calls"]] == ["compare_vehicle_predictions"]
+    tool_calls = r.json()["tool_calls"]
+    assert len(tool_calls) == 2
+    assert tool_calls[0]["output"] == {}
+    assert str(other["prediction_id"]) in tool_calls[0]["error"]
+    assert tool_calls[1]["error"] is None
 
 
 def test_explain_unknown_prediction_404(client):
@@ -242,3 +249,165 @@ def test_explain_reports_llm_unavailable(client, make_prediction):
     app.state.explainer = Explainer("x", client=SimpleNamespace(models=Broken()))
     r = client.post("/explain", json={"prediction_id": make_prediction()["prediction_id"]})
     assert r.status_code == 503 and r.json()["error"] == "llm_unavailable"
+
+def test_explain_retries_gemini_503(client, make_prediction, monkeypatch):
+    from types import SimpleNamespace
+    from google.genai import errors
+    from app.llm import Explainer
+    from app.main import app
+
+    class FailsOnce:
+        def __init__(self):
+            self.calls = 0
+
+        def generate_content(self, **kwargs):
+            self.calls += 1
+            if self.calls == 1:
+                raise errors.ServerError(
+                    503,
+                    {"error": {"message": "temporary outage"}},
+                    None,
+                )
+            return text_response(
+    f"This estimate is {prediction['predicted_turnaround_days']} days and is a guide."
+)
+
+    fake = FailsOnce()
+    monkeypatch.setattr("app.llm.time.sleep", lambda seconds: None)
+    app.state.explainer = Explainer(
+        "fake-model",
+        client=SimpleNamespace(models=fake),
+    )
+
+    prediction = make_prediction()
+    response = client.post(
+        "/explain",
+        json={"prediction_id": prediction["prediction_id"]},
+    )
+
+    assert response.status_code == 200, response.text
+    assert fake.calls == 2
+
+def test_explain_retries_answer_that_says_miles(client, make_prediction):
+    from app.main import app
+
+    p = make_prediction()
+    app.state.explainer, calls = fake_explainer(
+        text_response("This car may take 40 miles to sell."),
+        text_response(
+            f"This car is predicted to take {p['predicted_turnaround_days']} days to sell."
+        ),
+    )
+
+    r = client.post("/explain", json={"prediction_id": p["prediction_id"]})
+
+    assert r.status_code == 200, r.text
+    assert "miles" not in r.json()["explanation"].lower()
+    assert len(calls.calls) == 2
+
+def test_explain_returns_503_when_both_answers_fail_checks(client, make_prediction):
+    from app.main import app
+
+    p = make_prediction()
+    app.state.explainer, calls = fake_explainer(
+        text_response("This car may take 40 miles to sell."),
+        text_response("This car may take 50 miles to sell."),
+    )
+
+    r = client.post("/explain", json={"prediction_id": p["prediction_id"]})
+
+    assert r.status_code == 503, r.text
+    assert r.json()["error"] == "llm_unavailable"
+    assert len(calls.calls) == 2
+
+def test_explain_retries_answer_with_wrong_prediction_number(client, make_prediction):
+    from app.main import app
+
+    p = make_prediction()
+    wrong_days = p["predicted_turnaround_days"] + 1
+    app.state.explainer, calls = fake_explainer(
+        text_response(f"This car is predicted to take {wrong_days} days to sell."),
+        text_response(
+            f"This car is predicted to take {p['predicted_turnaround_days']} days to sell."
+        ),
+    )
+
+    r = client.post("/explain", json={"prediction_id": p["prediction_id"]})
+
+    assert r.status_code == 200, r.text
+    assert str(p["predicted_turnaround_days"]) in r.json()["explanation"]
+    assert len(calls.calls) == 2
+
+def test_prompt_v1_is_sent_to_gemini(client, make_prediction, monkeypatch, request):
+    import importlib
+    from types import SimpleNamespace
+
+    from app import config, llm
+    from app.main import app
+    from tests.conftest import FakeModels
+
+    original_version = config.PROMPT_VERSION
+    monkeypatch.setattr(config, "PROMPT_VERSION", "v1")
+    llm = importlib.reload(llm)
+
+    def restore_prompt():
+        config.PROMPT_VERSION = original_version
+        importlib.reload(llm)
+
+    request.addfinalizer(restore_prompt)
+
+    p = make_prediction()
+    models = FakeModels([
+        text_response(
+            f"This car is predicted to take {p['predicted_turnaround_days']} days to sell."
+        )
+    ])
+    app.state.explainer = llm.Explainer(
+        "fake-model",
+        max_rounds=3,
+        client=SimpleNamespace(models=models),
+    )
+
+    r = client.post("/explain", json={"prediction_id": p["prediction_id"]})
+
+    assert r.status_code == 200, r.text
+    assert r.json()["prompt_version"] == "v1"
+    assert models.calls[0]["config"].system_instruction == (
+        "Explain this vehicle turnaround prediction in simple English."
+    )
+
+def test_explain_saves_and_reuses_cached_answer(client, make_prediction):
+    from app.main import app
+
+    p = make_prediction()
+    days = p["predicted_turnaround_days"]
+    app.state.explainer, calls = fake_explainer(
+        text_response(f"The stored prediction is {days} days. This is a guide."),
+        text_response(f"The stored prediction is {days} days. This is a guide."),
+    )
+
+    request_body = {
+        "prediction_id": p["prediction_id"],
+        "question": "What does this estimate mean?",
+    }
+
+    first = client.post("/explain", json=request_body)
+    assert first.status_code == 200, first.text
+    assert first.json()["cached"] is False
+    assert first.json()["explanation_id"] is not None
+    assert len(calls.calls) == 1
+
+    second = client.post("/explain", json=request_body)
+    assert second.status_code == 200, second.text
+    assert second.json()["cached"] is True
+    assert second.json()["explanation_id"] == first.json()["explanation_id"]
+    assert len(calls.calls) == 1
+
+    different_question = {
+        **request_body,
+        "question": "Why did the model predict this number?",
+    }
+    third = client.post("/explain", json=different_question)
+    assert third.status_code == 200, third.text
+    assert third.json()["cached"] is False
+    assert len(calls.calls) == 2

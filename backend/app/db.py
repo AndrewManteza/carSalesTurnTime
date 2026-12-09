@@ -2,7 +2,10 @@
 from collections.abc import Iterator
 from datetime import date, datetime, timezone
 
-from sqlalchemy import JSON, Date, DateTime, Float, Integer, String, create_engine, text
+from sqlalchemy import (
+    JSON, Date, DateTime, Float, ForeignKey, Integer, String, Text,
+    create_engine, text,
+)
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, sessionmaker
 
 
@@ -51,6 +54,24 @@ class Prediction(Base):
     model_version: Mapped[str] = mapped_column(String(50))
     mlflow_run_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
 
+class Explanation(Base):
+    __tablename__ = "explanations"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    prediction_id: Mapped[int] = mapped_column(
+        ForeignKey("predictions.id"), index=True
+    )
+    prompt_version: Mapped[str] = mapped_column(String(20))
+    llm_model: Mapped[str] = mapped_column(String(100))
+    question: Mapped[str | None] = mapped_column(Text, nullable=True)
+    compare_with_prediction_ids: Mapped[list[int] | None] = mapped_column(
+        JSON, nullable=True
+    )
+    explanation: Mapped[str] = mapped_column(Text)
+    tool_calls: Mapped[list[dict]] = mapped_column(JSON)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=lambda: datetime.now(timezone.utc)
+    )
 
 # CSV column -> table column
 CSV_TO_DB = {

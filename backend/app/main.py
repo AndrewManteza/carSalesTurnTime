@@ -15,7 +15,7 @@ from fastapi.responses import JSONResponse
 from sqlalchemy.orm import Session
 
 from . import config, services
-from .db import Database, Prediction
+from .db import Database, Explanation, Prediction
 from .llm import Explainer, LLMRefusalError, LLMUnavailableError
 from .model_service import TurnaroundModel
 from .schemas import (CompareRequest, CompareResponse, ExplainRequest, ExplainResponse, HealthResponse,
@@ -162,15 +162,75 @@ def explain(body: ExplainRequest, request: Request, db: Session = Depends(get_db
         raise APIError(404, "not_found", str(exc))
 
     explainer: Explainer = request.app.state.explainer
+    compare_ids = body.compare_with_prediction_ids
+
+    possible_matches = (
+        db.query(Explanation)
+        .filter(
+            Explanation.prediction_id == prediction.id,
+            Explanation.prompt_version == config.PROMPT_VERSION,
+            Explanation.question == body.question,
+        )
+        .order_by(Explanation.id.desc())
+        .all()
+    )
+    saved = next(
+        (
+            item for item in possible_matches
+            if item.compare_with_prediction_ids == compare_ids
+        ),
+        None,
+    )
+
+    if saved:
+        return ExplainResponse(
+            prediction_id=prediction.id,
+            explanation_id=saved.id,
+            cached=True,
+            predicted_turnaround_days=prediction.predicted_turnaround_days,
+            explanation=saved.explanation,
+            tool_calls=saved.tool_calls,
+            llm_model=saved.llm_model,
+            prompt_version=saved.prompt_version,
+        )
+
     try:
         text, tool_calls = explainer.explain(
-            db, prediction, model.metrics, body.compare_with_prediction_ids, body.question,
-            model.metadata.get("training_ranges"))
+            db, prediction, model.metrics, compare_ids, body.question,
+            model.metadata.get("training_ranges"),
+        )
     except LLMRefusalError as exc:
         raise APIError(422, "llm_refused", str(exc))
     except LLMUnavailableError as exc:
         raise APIError(503, "llm_unavailable", str(exc))
 
-    return ExplainResponse(prediction_id=prediction.id,
-                           predicted_turnaround_days=prediction.predicted_turnaround_days,
-                           explanation=text, tool_calls=tool_calls, llm_model=explainer.model)
+    saved = Explanation(
+        prediction_id=prediction.id,
+        prompt_version=config.PROMPT_VERSION,
+        llm_model=explainer.model,
+        question=body.question,
+        compare_with_prediction_ids=compare_ids,
+        explanation=text,
+        tool_calls=[call.model_dump(mode="json") for call in tool_calls],
+    )
+    try:
+        db.add(saved)
+        db.commit()
+        db.refresh(saved)
+    except Exception:
+        db.rollback()
+        log.exception("Saving explanation failed")
+        raise APIError(
+            503, "database_error", "The explanation was generated but couldn't be saved."
+        )
+
+    return ExplainResponse(
+        prediction_id=prediction.id,
+        explanation_id=saved.id,
+        cached=False,
+        predicted_turnaround_days=prediction.predicted_turnaround_days,
+        explanation=text,
+        tool_calls=tool_calls,
+        llm_model=explainer.model,
+        prompt_version=config.PROMPT_VERSION,
+    )

@@ -168,14 +168,18 @@ class ToolCallRecord(BaseModel):
     tool: str
     input: dict
     output: dict
+    error: str | None = None
 
 
 class ExplainResponse(BaseModel):
     prediction_id: int
+    explanation_id: int
+    cached: bool
     predicted_turnaround_days: float
     explanation: str
     tool_calls: list[ToolCallRecord]
     llm_model: str
+    prompt_version: str
 
 
 class HealthResponse(BaseModel):
