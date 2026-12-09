@@ -1,3 +1,45 @@
+# Integration and final checks: 9 December 2026
+
+Branch `finalize` brings everything together on top of `main` (which already
+had the frontend, PR #9, and Afreen's LLM work, PR #10):
+
+- **Merged:** `backend-connection` (dhamey1: `/model-info`,
+  `/predictions/{id}`, the likely range in `/predict`, `baseline-v3`, the
+  median baseline, `residuals.png`, CI) and `display-fixes` (range on the
+  Results page, plain-text explanations, `frontend/.gitignore`).
+- **LLM fixes on top of PR #10:**
+  - The rewrite retry now sends Gemini its rejected answer.
+  - The answer check accepts "22.2." at the end of a sentence and is no
+    longer tripped by the required wording "not verified real sales". It
+    also flags Markdown.
+  - The unused import that failed ruff is removed.
+  - All three prompts ask for plain text.
+  - v3 describes the likely range, which `/explain` now passes to Gemini.
+- **CI:** a frontend job (`npm ci`, lint, build) next to the backend job.
+- **README:** frontend, explanations table, prompts, answer checks and the
+  two-terminal run guide.
+
+Checked on 9 December 2026:
+
+- **Tests:** 66 pytest tests pass and ruff is clean. `npm run lint` passes (4
+  warnings, no errors) and `npm run build` succeeds.
+- **Live run** of every endpoint with real Gemini, using exactly the
+  requests the frontend sends:
+  - CORS allows the frontend's address.
+  - Out-of-range vehicles get warnings.
+  - A blank field returns a 422 that names the field.
+  - Explanations include the range, are plain text and never say miles.
+  - A repeated `/explain` is served from the database in 0.01 s.
+  - A prompt-injection question didn't change the number.
+- **`scripts/compare_prompts.py`:** v3 passed the checks on all 5 test
+  vehicles on the first try. v1 and v2 kept saying "miles"; most of those
+  answers were rewritten after one retry, but vehicle 1 failed under both.
+- **Limit:** Gemini's free tier allows 15 requests per minute, and one
+  explanation takes 2–3 requests. Past that, `/explain` returns 503 and the
+  page shows "Try again".
+
+---
+
 # Repository changes: 5 December 2026
 
 This file records the cleanup and integration done on 5 December 2026. Read

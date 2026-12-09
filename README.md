@@ -27,7 +27,9 @@ changes or re-estimates it.
 - PostgreSQL tables for historical (synthetic) vehicles and predictions.
 - LLM explanations with exactly two tools: `get_similar_vehicles` and
   `compare_vehicle_predictions`.
-- A two-screen React frontend (planned, see section 8).
+- A React frontend: vehicle form and results page (section 8).
+- CI on every pull request: ruff + pytest for the backend, lint + build for
+  the frontend.
 
 **Not included:** RAG or vector databases, user accounts, saved listings,
 notifications, live market data, or any claim that the synthetic target
@@ -37,7 +39,7 @@ represents real completed sales.
 
 | Layer | Technology |
 |---|---|
-| Frontend | React (Vite), planned |
+| Frontend | React 19 (Vite), Tailwind CSS, React Router |
 | Backend | FastAPI, Pydantic |
 | Machine learning | scikit-learn `LassoCV` |
 | Data processing | pandas, NumPy |
@@ -45,6 +47,7 @@ represents real completed sales.
 | Experiment tracking | MLflow |
 | Model persistence | Joblib |
 | LLM | Google Gemini via `google-genai`, using its function calling |
+| CI | GitHub Actions (`.github/workflows/ci.yml`) |
 
 No RAG is used. The LLM receives the stored prediction, the model metrics and
 whatever the two tools return.
@@ -159,6 +162,9 @@ Tables are created by the backend (`backend/app/db.py`):
 - `predictions`: the request (`vehicle`, JSON), the exact model input
   (`model_features`, JSON), `predicted_turnaround_days`, `model_name`,
   `model_version`, `mlflow_run_id`, `created_at`.
+- `explanations`: each `/explain` answer with its prompt version, LLM model,
+  question, compared IDs and tool calls. A repeated request returns the saved
+  answer (`"cached": true`) without calling Gemini.
 
 `database/car_predictor_dump.sql` restores a ready-made `car_predictor`
 database (see `scripts/load_dump.ipynb`). Training reads the CSV and never
@@ -180,24 +186,45 @@ The LLM may explain the prediction, summarise the synthetic comparables and
 explain differences between existing predictions. It must not generate or
 change a prediction, invent records or metrics, call synthetic records real
 sales, or present coefficients as causes. All calculations (distances, gaps,
-rankings) happen in `services.py`, never in the prompt.
+rankings, the likely range) happen in backend code, never in the prompt.
 
-## 8. Frontend (planned)
+- **Prompts:** `backend/prompts/v1.md`–`v3.md`, chosen with `PROMPT_VERSION`
+  (default `v3`). v1 is a bare instruction, v2 adds the number rules, v3 adds
+  units, synthetic-data wording, metric meanings and the range. All ask for
+  plain text, because the page shows the answer exactly as written.
+  `python scripts/compare_prompts.py` runs all three on sample vehicles (this
+  calls Gemini) and writes `prompt_comparison.json`.
+- **Answer checks** (`check_explanation` in `llm.py`): the stored number must
+  appear, no "miles", no calling records real sales, no Markdown. A failing
+  answer is sent back once to be rewritten; if it fails again, `/explain`
+  returns 503 `llm_unavailable` and the page says so.
+- **Timeout and retry:** `LLM_TIMEOUT_SECONDS` (default 30); one retry on
+  Gemini 429 / 503.
 
-React (Vite), two screens:
+## 8. Frontend
 
-1. **Vehicle form**: posts to `/predict`.
-2. **Results**: the estimate, MAE / RMSE / R² (labelled as measured on
-   synthetic data), the `/explain` text, similar vehicles from `/similar`,
-   and a comparison from `/compare`.
+React (Vite) in `frontend/`. Pages: Landing, Predict, Results, About, Contact.
+
+1. **Vehicle form** (`/predict` page): all 18 fields, sent to `POST /predict`.
+   Fields the backend rejects are highlighted with its message.
+2. **Results**: the estimate and its likely range, out-of-range warnings,
+   MAE / RMSE / R² (labelled as measured on synthetic data), the `/explain`
+   text (loads separately; shows an error and "Try again" if Gemini is
+   unavailable), similar vehicles from `/similar`, and a comparison of this
+   session's predictions from `/compare` with "Explain the difference".
+
+The frontend only displays what the backend returns; it calculates nothing.
+It calls the API at `VITE_API_URL` (default `http://127.0.0.1:8000`).
 
 The backend's default CORS settings allow ports 5173 and 3000 on both
 `localhost` and `127.0.0.1`.
 
 ## 9. Local setup
 
-Prerequisites: Python 3.11+ (3.12 recommended), PostgreSQL, and a Gemini API
-key.
+Prerequisites: Python 3.12, Node.js 20+ (22 recommended), a Gemini API key,
+and optionally PostgreSQL (without it the backend uses a local SQLite file).
+
+**Backend (terminal 1):**
 
 ```bash
 cd backend
@@ -219,17 +246,34 @@ Retrain with `python scripts/train_model.py`; view runs with
 `mlflow ui --backend-store-uri sqlite:///mlflow.db`. Without `DATABASE_URL`
 the API falls back to a local SQLite file.
 
-Never commit `.env`.
+**Frontend (terminal 2):**
+
+```bash
+cd frontend
+npm install
+copy .env.example .env.local    # VITE_API_URL=http://127.0.0.1:8000
+npm run dev                      # http://localhost:5173
+```
+
+Open http://localhost:5173, fill in the form and press Predict. Without a
+Gemini key everything works except the explanation, which shows an error.
+`npm run lint` and `npm run build` are what CI runs.
+
+Never commit `.env` or `.env.local`.
 
 ## 10. Repository layout
 
 ```text
 backend/
   app/          FastAPI app, model loading, services, Gemini explainer, DB models
-  scripts/      train_model.py, load_historical.py
+  scripts/      train_model.py, load_historical.py, compare_prompts.py
   models/       lasso_pipeline.joblib + .json, coefficients.csv
   data/         Full_synthetic.csv, synthetic_Creation.py
+  prompts/      v1.md, v2.md, v3.md (LLM system prompts)
   tests/        pytest suite
+frontend/
+  src/          api.js (all backend calls), App.jsx, pages/, components/
+.github/workflows/ci.yml   backend + frontend checks
 database/       car_predictor_dump.sql
 scripts/        load_dump.ipynb (restores the dump)
 ```
