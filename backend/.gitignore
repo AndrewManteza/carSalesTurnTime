@@ -5,3 +5,4 @@ __pycache__/
 local.db
 mlruns/
 mlflow.db
+prompt_comparison.json

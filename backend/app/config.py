@@ -18,6 +18,8 @@ METADATA_PATH = MODEL_PATH.with_suffix(".json")
 MLFLOW_TRACKING_URI = os.environ.get("MLFLOW_TRACKING_URI", f"sqlite:///{(BACKEND_DIR / 'mlflow.db').as_posix()}")
 
 LLM_MODEL = os.environ.get("LLM_MODEL", "gemini-3.5-flash-lite")
+PROMPT_VERSION = os.environ.get("PROMPT_VERSION", "v3")
+LLM_TIMEOUT_SECONDS = int(os.environ.get("LLM_TIMEOUT_SECONDS", "30"))
 LLM_MAX_TOOL_ROUNDS = int(os.environ.get("LLM_MAX_TOOL_ROUNDS", "4"))
 
 CORS_ORIGINS = [o.strip() for o in os.environ.get(
