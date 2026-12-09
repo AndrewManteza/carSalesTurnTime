@@ -1,3 +1,4 @@
+from datetime import datetime
 import json
 
 import pandas as pd
@@ -6,7 +7,7 @@ from sqlalchemy import select
 
 from app import config
 from app.db import Database, Prediction
-from app.features import FEATURES, add_derived_features, listing_month
+from app.features import CATEGORIES, FEATURES, ORDINALS, add_derived_features, listing_month
 from app.model_service import ModelNotLoadedError, TurnaroundModel
 from app.schemas import VehicleInput
 from tests.conftest import BACKEND, VALID_VEHICLE, fake_explainer, text_response, tool_response
@@ -57,6 +58,58 @@ def test_health_ok(client):
     assert body == {**body, "status": "ok", "model_loaded": True, "database_ok": True}
 
 
+# ---------- CORS ----------
+@pytest.mark.parametrize("origin", ["http://localhost:5173", "http://127.0.0.1:5173", "http://127.0.0.1:3000"])
+def test_cors_allows_local_frontend(client, origin):
+    r = client.get("/health", headers={"Origin": origin})
+    assert r.headers["access-control-allow-origin"] == origin
+
+
+def test_cors_ignores_other_origins(client):
+    r = client.get("/health", headers={"Origin": "http://example.com"})
+    assert "access-control-allow-origin" not in r.headers
+
+
+# ---------- /model-info ----------
+def test_model_info(client):
+    r = client.get("/model-info")
+    assert r.status_code == 200
+    body = r.json()
+    meta = json.loads(config.METADATA_PATH.read_text())
+    assert body["model"] == "LassoCV" and body["model_version"] == meta["model_version"]
+    assert body["metrics"] == pytest.approx(meta["metrics"])
+    assert body["baseline_metrics"] == meta["baseline_metrics"]
+    assert body["metrics"]["mae"] < body["baseline_metrics"]["mae"]
+    assert "synthetic" in body["metrics_note"]
+    assert body["units"]["engine_size"] == "cc" and body["units"]["mileage"] == "km"
+
+
+def test_model_info_allowed_values(client):
+    allowed = client.get("/model-info").json()["allowed_values"]
+    assert set(allowed["vehicle_model"]) == {"Bus", "Car", "Motorcycle", "SUV", "Truck", "Van"}
+    assert "Hybrid" not in allowed["fuel_type"]
+    assert allowed["need_maintenance"] == [0, 1]
+    # same values the model was trained on
+    for column, values in {**CATEGORIES, **ORDINALS}.items():
+        assert allowed[column.lower()] == values
+
+
+def test_model_info_ranges_use_api_field_names(client):
+    ranges = client.get("/model-info").json()["training_ranges"]
+    meta = json.loads(config.METADATA_PATH.read_text())["training_ranges"]
+    assert set(ranges) <= set(VehicleInput.model_fields)
+    assert ranges["asking_price"] == meta["Last_Price_Sold"]
+    assert ranges["average_market_price"] == meta["Average_Price_Sold"]
+    assert ranges["from_last_service"] == meta["From last service"]
+
+
+def test_model_info_503_when_model_missing(client, monkeypatch):
+    from app.main import app
+    monkeypatch.setattr(app.state, "model", None)
+    r = client.get("/model-info")
+    assert r.status_code == 503 and r.json()["error"] == "model_unavailable"
+
+
 # ---------- /predict ----------
 def test_predict_returns_prediction_and_saves_it(client, test_db_url):
     r = client.post("/predict", json=VALID_VEHICLE)
@@ -83,6 +136,33 @@ def test_more_issues_means_longer_turnaround(make_prediction):
 def test_out_of_range_input_gets_warning(make_prediction):
     body = make_prediction(mileage=250_000)
     assert any("Mileage" in w for w in body["warnings"])
+
+
+@pytest.mark.parametrize("overrides", [
+    {},
+    {"asking_price": 5000},  # far below market: the estimate is raised to 1 day
+])
+def test_predict_returns_range(make_prediction, overrides):
+    body = make_prediction(**overrides)
+    assert 1 <= body["range_low_days"] <= body["predicted_turnaround_days"] <= body["range_high_days"]
+    assert "synthetic" in body["range_note"]
+
+
+def test_range_uses_offsets_from_training(make_prediction):
+    body = make_prediction()
+    interval = json.loads(config.METADATA_PATH.read_text())["prediction_interval"]
+    days = body["predicted_turnaround_days"]
+    assert body["range_low_days"] == pytest.approx(days + interval["low_offset"], abs=0.051)
+    assert body["range_high_days"] == pytest.approx(days + interval["high_offset"], abs=0.051)
+
+
+def test_predict_works_without_interval(make_prediction, monkeypatch):
+    from app.main import app
+    old = {k: v for k, v in app.state.model.metadata.items() if k != "prediction_interval"}
+    monkeypatch.setattr(app.state.model, "metadata", old)
+    body = make_prediction()
+    assert body["predicted_turnaround_days"] > 0
+    assert body["range_low_days"] is None and body["range_high_days"] is None
 
 
 @pytest.mark.parametrize("overrides, field", [
@@ -117,6 +197,42 @@ def test_predict_503_when_model_missing(client):
         assert r.status_code == 503 and r.json()["error"] == "model_unavailable"
     finally:
         app.state.model = saved
+
+
+# ---------- /predictions/{id} ----------
+def test_stored_prediction_matches_predict(client, make_prediction):
+    made = make_prediction(mileage=250_000)
+    r = client.get(f"/predictions/{made['prediction_id']}")
+    assert r.status_code == 200
+    body = r.json()
+    assert body["vehicle"] == {**VALID_VEHICLE, "mileage": 250_000}
+    assert datetime.fromisoformat(body["created_at"]).tzinfo is not None
+    for key in ("prediction_id", "predicted_turnaround_days", "model", "model_version", "metrics", "warnings",
+                "range_low_days", "range_high_days", "range_note"):
+        assert body[key] == made[key]
+    assert any("Mileage" in w for w in body["warnings"])
+
+
+def test_stored_prediction_from_older_model_says_so(client, make_prediction, test_db_url):
+    pid = make_prediction()["prediction_id"]
+    with Database(test_db_url).SessionLocal() as s:
+        s.get(Prediction, pid).model_version = "baseline-v1"
+        s.commit()
+    body = client.get(f"/predictions/{pid}").json()
+    assert body["model_version"] == "baseline-v1"
+    assert any("baseline-v1" in w for w in body["warnings"])
+    assert body["range_low_days"] is None
+
+
+@pytest.mark.parametrize("stored", ["2026-12-08T15:00:00", "2026-12-08T10:00:00-05:00"])
+def test_created_at_is_always_utc(stored):
+    from app.main import as_utc
+    assert as_utc(datetime.fromisoformat(stored)).isoformat() == "2026-12-08T15:00:00+00:00"
+
+
+def test_stored_prediction_unknown_id_404(client):
+    r = client.get("/predictions/999999")
+    assert r.status_code == 404 and r.json()["error"] == "not_found"
 
 
 # ---------- /similar ----------

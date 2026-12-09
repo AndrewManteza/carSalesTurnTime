@@ -1,10 +1,10 @@
 {
   "model": "LassoCV",
-  "model_version": "baseline-v2",
-  "mlflow_run_id": "138f4624833a40cda8a5befba82bced9",
+  "model_version": "baseline-v3",
+  "mlflow_run_id": "d76811340ea642f9a790967504d1a717",
   "mlflow_experiment": "car-turnaround-time",
-  "trained_at": "2026-12-05T18:18:05+00:00",
-  "alpha": 0.0261767924439544,
+  "trained_at": "2026-12-08T15:41:27+00:00",
+  "alpha": 0.02617679244395437,
   "features": [
     "Vehicle_Model",
     "Fuel_Type",
@@ -32,6 +32,17 @@
     "rmse": 7.0347,
     "r2": 0.7616
   },
+  "baseline_metrics": {
+    "mae": 11.651,
+    "rmse": 14.4209,
+    "r2": -0.0018
+  },
+  "prediction_interval": {
+    "low_offset": -8.85,
+    "high_offset": 9.22,
+    "coverage": 0.8
+  },
+  "slow_sale_threshold_days": 55.0,
   "training_ranges": {
     "Mileage": [
       30001.0,

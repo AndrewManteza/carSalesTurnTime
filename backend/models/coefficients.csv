@@ -1,5 +1,5 @@
 ,coef_days
-ord__Tire_Condition,-0.016102991994814828
+ord__Tire_Condition,-0.016102991994815234
 cat__Vehicle_Model_Car,-0.0
 cat__Vehicle_Model_SUV,-0.0
 cat__Vehicle_Model_Motorcycle,0.0
@@ -25,11 +25,11 @@ num__From last service,0.0
 num__Engine_Size,0.0
 num__Fuel_Efficiency,0.0
 num__Last_Price_Sold,0.0
-ord__Owner_Type,0.00038153725955043403
-num__Service_History,0.01574508943012587
+ord__Owner_Type,0.0003815372595501814
+num__Service_History,0.015745089430126164
 num__Mileage,0.8747550939080264
-num__Need_Maintenance,3.477576639923441
-num__Vehicle_Age,4.272016486254745
-num__Price_Ratio,4.769069313344284
-num__Accident_History,5.580112698585351
-num__Reported_Issues,6.477680330947964
+num__Need_Maintenance,3.4775766399234405
+num__Vehicle_Age,4.272016486254746
+num__Price_Ratio,4.769069313344285
+num__Accident_History,5.580112698585352
+num__Reported_Issues,6.4776803309479645
