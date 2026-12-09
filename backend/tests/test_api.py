@@ -488,9 +488,68 @@ def test_prompt_v1_is_sent_to_gemini(client, make_prediction, monkeypatch, reque
 
     assert r.status_code == 200, r.text
     assert r.json()["prompt_version"] == "v1"
-    assert models.calls[0]["config"].system_instruction == (
-        "Explain this vehicle turnaround prediction in simple English."
-    )
+    sent = models.calls[0]["config"].system_instruction
+    assert sent.startswith("Explain this vehicle turnaround prediction in simple English.")
+    assert "Format: plain text only" in sent
+
+
+@pytest.mark.parametrize("version", ["v1", "v2", "v3"])
+def test_every_prompt_asks_for_plain_text(version):
+    text = (BACKEND / "prompts" / f"{version}.md").read_text(encoding="utf-8")
+    assert "Format: plain text only" in text
+
+
+@pytest.mark.parametrize(("text", "expected"), [
+    ("It should take about 22.2 days.", []),
+    ("It should take about 22 days to sell.", []),
+    ("22.2 days. These are synthetic examples, not verified real sales.", []),
+    ("Expect 22.2 days, based on real sales.", ["the answer calls the records real sales"]),
+    ("Expect 22.2 days.\n\n### Details\n**Car**", ["the answer uses Markdown; write plain text"]),
+    ("Expect 22.25 days and 50,000 miles.", ["the stored prediction number is missing", "the answer uses miles"]),
+])
+def test_check_explanation(text, expected):
+    from app.llm import check_explanation
+    assert check_explanation(text, 22.2) == expected
+
+
+def test_rewrite_request_includes_the_rejected_answer(client, make_prediction):
+    from types import SimpleNamespace
+
+    from app.llm import Explainer
+    from app.main import app
+    from tests.conftest import FakeModels
+
+    p = make_prediction()
+    days = p["predicted_turnaround_days"]
+    models = FakeModels([text_response(f"About {days} days, from real sales."),
+                         text_response(f"About {days} days. These are synthetic examples.")])
+    app.state.explainer = Explainer("fake-model", client=SimpleNamespace(models=models))
+
+    r = client.post("/explain", json={"prediction_id": p["prediction_id"]})
+
+    assert r.status_code == 200, r.text
+    retry_contents = models.calls[1]["contents"]
+    assert [c.role for c in retry_contents] == ["user", "model", "user"]
+    assert "real sales" in retry_contents[1].parts[0].text
+
+
+def test_explain_sends_the_range_to_gemini(client, make_prediction):
+    from types import SimpleNamespace
+
+    from app.llm import Explainer
+    from app.main import app
+    from tests.conftest import FakeModels
+
+    p = make_prediction()
+    models = FakeModels([text_response(f"About {p['predicted_turnaround_days']} days.")])
+    app.state.explainer = Explainer("fake-model", client=SimpleNamespace(models=models))
+
+    r = client.post("/explain", json={"prediction_id": p["prediction_id"]})
+
+    assert r.status_code == 200, r.text
+    sent = models.calls[0]["contents"][0].parts[0].text
+    assert '"likely_range_days"' in sent
+    assert f'"range_low_days": {p["range_low_days"]}' in sent
 
 def test_explain_saves_and_reuses_cached_answer(client, make_prediction):
     from app.main import app

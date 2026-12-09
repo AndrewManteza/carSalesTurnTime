@@ -232,6 +232,9 @@ def explain(body: ExplainRequest, request: Request, db: Session = Depends(get_db
         text, tool_calls = explainer.explain(
             db, prediction, model.metrics, compare_ids, body.question,
             model.metadata.get("training_ranges"),
+            # another model's test errors say nothing about this estimate
+            model.range_for(prediction.predicted_turnaround_days)
+            if prediction.model_version == model.version else None,
         )
     except LLMRefusalError as exc:
         raise APIError(422, "llm_refused", str(exc))
