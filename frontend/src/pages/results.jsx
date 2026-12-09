@@ -185,6 +185,17 @@ export default function Results({
             <h1 className="mt-1 text-4xl font-bold text-[#3b2418] sm:text-5xl">
               {Number(currentPrediction.predicted_turnaround_days).toFixed(1)} days
             </h1>
+            {currentPrediction.range_low_days != null && currentPrediction.range_high_days != null && (
+              <p className="mt-1 text-sm font-medium text-[#3b2418]">
+                Likely range: {Number(currentPrediction.range_low_days).toFixed(0)}–
+                {Number(currentPrediction.range_high_days).toFixed(0)} days
+                {currentPrediction.range_note && (
+                  <span className="block text-xs font-normal text-[#3b2418]/70">
+                    {currentPrediction.range_note}
+                  </span>
+                )}
+              </p>
+            )}
             <p className="mt-1 text-xs text-[#3b2418]/70">
               This is a guide, not a guaranteed sale date.
             </p>
