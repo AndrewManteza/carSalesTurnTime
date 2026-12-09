@@ -22,5 +22,8 @@ PROMPT_VERSION = os.environ.get("PROMPT_VERSION", "v3")
 LLM_TIMEOUT_SECONDS = int(os.environ.get("LLM_TIMEOUT_SECONDS", "30"))
 LLM_MAX_TOOL_ROUNDS = int(os.environ.get("LLM_MAX_TOOL_ROUNDS", "4"))
 
+# Browsers treat localhost and 127.0.0.1 as different origins, so both are listed.
 CORS_ORIGINS = [o.strip() for o in os.environ.get(
-    "CORS_ORIGINS", "http://localhost:5173,http://localhost:3000").split(",") if o.strip()]
+    "CORS_ORIGINS",
+    "http://localhost:5173,http://localhost:3000,http://127.0.0.1:5173,http://127.0.0.1:3000",
+).split(",") if o.strip()]

@@ -10,16 +10,17 @@ produce or change a prediction.
 """
 import json
 import logging
-import time
 import os
 import re
+import time
+from pathlib import Path
+
 from google import genai
 from google.genai import errors, types
-from sqlalchemy import exc
-from .config import LLM_TIMEOUT_SECONDS, PROMPT_VERSION
 from sqlalchemy.orm import Session
-from pathlib import Path
+
 from . import services
+from .config import LLM_TIMEOUT_SECONDS, PROMPT_VERSION
 from .db import Prediction
 from .schemas import SimilarCriteria, ToolCallRecord
 
@@ -49,7 +50,6 @@ TOOLS = [
                 "limit": {"type": "integer", "description": "How many vehicles to return, 1-10."},
             },
             "required": ["limit"],
-            
         },
     },
     {
@@ -67,7 +67,6 @@ TOOLS = [
                 },
             },
             "required": ["prediction_ids"],
-            
         },
     },
 ]
@@ -80,26 +79,40 @@ class LLMUnavailableError(RuntimeError):
 class LLMRefusalError(RuntimeError):
     pass
 
+REAL_SALES = re.compile(r"\b(?:real|actual|verified)(?:[- ]world)?(?: real)? sales?\b", re.IGNORECASE)
+MARKDOWN = re.compile(r"\*\*|__|^\s*#{1,6}\s|^\s*\|.*\|\s*$", re.MULTILINE)
+
+
+def _text_of(response) -> str:
+    """The text parts of a reply, ignoring any tool calls in it."""
+    candidate = response.candidates[0] if response.candidates else None
+    parts = (candidate.content.parts or []) if candidate and candidate.content else []
+    return "".join(p.text for p in parts if getattr(p, "text", None)).strip()
+
+
 def check_explanation(text: str, predicted_days: int | float) -> list[str]:
+    """Rule checks on Gemini's answer. Returns the broken rules (empty if fine)."""
     problems = []
 
-    exact_value = str(predicted_days)
+    exact_value = f"{float(predicted_days):g}"           # 22.2 -> "22.2", 40.0 -> "40"
     rounded_value = str(round(float(predicted_days)))
-    number_pattern = (
-        rf"(?<![\d.])(?:{re.escape(exact_value)}|{re.escape(rounded_value)})(?![\d.])"
-    )
+    # A sentence-ending full stop after the number is fine; a further digit is not.
+    number_pattern = rf"(?<![\d.])(?:{re.escape(exact_value)}|{re.escape(rounded_value)})(?!\.?\d)"
     if not re.search(number_pattern, text):
         problems.append("the stored prediction number is missing")
 
     if re.search(r"\bmiles?\b", text, flags=re.IGNORECASE):
         problems.append("the answer uses miles")
 
-    if re.search(
-        r"\b(?<!not\s)(?:real sale|actual sale|verified sale)\b",
-        text,
-        flags=re.IGNORECASE,
-    ):
-        problems.append("the answer claims the records are real sales")
+    # "not verified real sales" is the required wording; a claim without a nearby "not" is a problem.
+    for match in REAL_SALES.finditer(text):
+        before = text[max(0, match.start() - 25):match.start()].lower()
+        if not re.search(r"\bnot\b|\bnever\b|n't\b", before):
+            problems.append("the answer calls the records real sales")
+            break
+
+    if MARKDOWN.search(text):
+        problems.append("the answer uses Markdown; write plain text")
 
     return problems
 
@@ -145,7 +158,8 @@ class Explainer:
     # ----- main loop -----
     def explain(self, db: Session, prediction: Prediction, metrics: dict,
                 compare_ids: list[int] | None, question: str | None,
-                training_ranges: dict | None = None) -> tuple[str, list[ToolCallRecord]]:
+                training_ranges: dict | None = None,
+                prediction_range: dict | None = None) -> tuple[str, list[ToolCallRecord]]:
         allowed = {prediction.id, *(compare_ids or [])}
         details = {
             "prediction_id": prediction.id,
@@ -155,6 +169,8 @@ class Explainer:
             "model_metrics_on_test_data": metrics,
             "vehicle": prediction.vehicle,
         }
+        if prediction_range:  # from TurnaroundModel.range_for; computed in code, not by the LLM
+            details["likely_range_days"] = prediction_range
         user_text = "Prediction details:\n" + json.dumps(details, indent=2, default=str)
         if compare_ids:
             user_text += f"\n\nThe user wants this compared with prediction IDs: {sorted(compare_ids)}"
@@ -193,6 +209,9 @@ class Explainer:
                 )
                 if problems:
                     log.warning("Gemini explanation failed checks: %s", problems)
+                    # Send the answer back so Gemini has something to rewrite.
+                    messages.append(model_content or types.Content(
+                        role="model", parts=[types.Part.from_text(text=explanation)]))
                     messages.append(
                         types.Content(
                             role="user",
@@ -200,14 +219,15 @@ class Explainer:
                                 types.Part.from_text(
                                     text=(
                                         f"Your answer broke these rules: "
-                                        f"{'; '.join(problems)}. Rewrite it."
+                                        f"{'; '.join(problems)}. Rewrite the whole answer "
+                                        f"following the rules. Do not call any tools."
                                     )
                                 )
                             ],
                         )
                     )
                     retry_response = self._create(messages)
-                    retry_explanation = (retry_response.text or "").strip()
+                    retry_explanation = _text_of(retry_response)
                     retry_problems = check_explanation(
                         retry_explanation, prediction.predicted_turnaround_days
                     )

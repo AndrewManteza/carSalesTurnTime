@@ -6,6 +6,7 @@ Car Sale Turn-Time Predictor API.
 """
 from collections.abc import Iterator
 from contextlib import asynccontextmanager
+from datetime import datetime, timezone
 import logging
 
 from fastapi import Depends, FastAPI, Request, status
@@ -19,7 +20,8 @@ from .db import Database, Explanation, Prediction
 from .llm import Explainer, LLMRefusalError, LLMUnavailableError
 from .model_service import TurnaroundModel
 from .schemas import (CompareRequest, CompareResponse, ExplainRequest, ExplainResponse, HealthResponse,
-                      Metrics, PredictResponse, SimilarRequest, SimilarResponse, VehicleInput)
+                      Metrics, ModelInfoResponse, PredictResponse, SimilarRequest, SimilarResponse,
+                      StoredPredictionResponse, VehicleInput)
 
 log = logging.getLogger("turnaround_api")
 
@@ -95,6 +97,11 @@ def metrics_of(model: TurnaroundModel) -> Metrics:
     return Metrics(**model.metrics)
 
 
+def as_utc(dt: datetime) -> datetime:
+    """SQLite returns the stored UTC time without a timezone; PostgreSQL returns it in the server's timezone."""
+    return dt.astimezone(timezone.utc) if dt.tzinfo else dt.replace(tzinfo=timezone.utc)
+
+
 # ---------- endpoints ----------
 @app.get("/health", response_model=HealthResponse)
 def health(request: Request):
@@ -103,6 +110,13 @@ def health(request: Request):
     ok = model is not None and db_ok
     return HealthResponse(status="ok" if ok else "degraded", model_loaded=model is not None, database_ok=db_ok,
                           model_version=model.version if model else None, detail=request.app.state.startup_errors)
+
+
+@app.get("/model-info", response_model=ModelInfoResponse)
+def model_info(model: TurnaroundModel = Depends(get_model)):
+    return ModelInfoResponse(model=model.name, model_version=model.version, metrics=metrics_of(model),
+                             baseline_metrics=model.metadata.get("baseline_metrics"),
+                             training_ranges=model.training_ranges_by_field)
 
 
 @app.post("/predict", response_model=PredictResponse, status_code=201)
@@ -129,7 +143,27 @@ def predict(vehicle: VehicleInput, db: Session = Depends(get_db), model: Turnaro
     return PredictResponse(
         prediction_id=record.id, predicted_turnaround_days=out.days, model=model.name,
         model_version=model.version, metrics=metrics_of(model), metrics_source=model.metrics_source,
-        listing_month=out.listing_month, warnings=out.warnings,
+        listing_month=out.listing_month, warnings=out.warnings, **model.range_for(out.days),
+    )
+
+
+@app.get("/predictions/{prediction_id}", response_model=StoredPredictionResponse)
+def stored_prediction(prediction_id: int, db: Session = Depends(get_db), model: TurnaroundModel = Depends(get_model)):
+    try:
+        p = services.get_prediction(db, prediction_id)
+    except services.NotFoundError as exc:
+        raise APIError(404, "not_found", str(exc))
+
+    warnings = model.out_of_range_warnings(p.model_features)  # not stored, so rebuilt
+    if p.model_version == model.version:
+        days_range = model.range_for(p.predicted_turnaround_days)
+    else:  # another model's errors say nothing about this estimate
+        days_range = {}
+        warnings.append(f"this prediction was made with {p.model_version}; the metrics are for {model.version}")
+    return StoredPredictionResponse(
+        prediction_id=p.id, created_at=as_utc(p.created_at), vehicle=p.vehicle,
+        predicted_turnaround_days=p.predicted_turnaround_days, model=p.model_name,
+        model_version=p.model_version, metrics=metrics_of(model), warnings=warnings, **days_range,
     )
 
 
@@ -198,6 +232,9 @@ def explain(body: ExplainRequest, request: Request, db: Session = Depends(get_db
         text, tool_calls = explainer.explain(
             db, prediction, model.metrics, compare_ids, body.question,
             model.metadata.get("training_ranges"),
+            # another model's test errors say nothing about this estimate
+            model.range_for(prediction.predicted_turnaround_days)
+            if prediction.model_version == model.version else None,
         )
     except LLMRefusalError as exc:
         raise APIError(422, "llm_refused", str(exc))

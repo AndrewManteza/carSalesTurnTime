@@ -1,5 +1,5 @@
-from datetime import date
-from typing import Literal
+from datetime import date, datetime
+from typing import Literal, get_args, get_origin
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
@@ -59,12 +59,51 @@ class Metrics(BaseModel):
 class PredictResponse(BaseModel):
     prediction_id: int
     predicted_turnaround_days: float
+    range_low_days: float | None = None   # null if the model has no prediction interval
+    range_high_days: float | None = None
+    range_note: str | None = None
     model: str
     model_version: str
     metrics: Metrics
     metrics_source: Literal["mlflow", "model_metadata"]
     listing_month: int
     warnings: list[str] = []
+
+
+class StoredPredictionResponse(BaseModel):
+    prediction_id: int
+    created_at: datetime
+    vehicle: dict
+    predicted_turnaround_days: float
+    range_low_days: float | None = None   # null if the model has no prediction interval
+    range_high_days: float | None = None
+    range_note: str | None = None
+    model: str
+    model_version: str
+    metrics: Metrics
+    warnings: list[str] = []
+
+
+# ---------- /model-info ----------
+METRICS_NOTE = "Measured on synthetic data, not real sales."
+UNITS = {"mileage": "km", "vehicle_age": "years", "engine_size": "cc",
+         "from_last_service": "days", "turnaround": "days"}
+# Every VehicleInput field with a fixed list of values, read from its Literal type.
+ALLOWED_VALUES = {name: list(get_args(f.annotation)) for name, f in VehicleInput.model_fields.items()
+                  if get_origin(f.annotation) is Literal}
+
+
+class ModelInfoResponse(BaseModel):
+    model: str
+    model_version: str
+    metrics: Metrics
+    baseline_metrics: Metrics | None = Field(
+        default=None, description="Same test set, predicting the median turnaround of each vehicle_model")
+    metrics_note: str = METRICS_NOTE
+    allowed_values: dict[str, list[str | int]] = ALLOWED_VALUES
+    training_ranges: dict[str, tuple[float, float]] = Field(
+        description="[min, max] seen in training. /predict accepts values outside these, with a warning")
+    units: dict[str, str] = UNITS
 
 
 # ---------- /similar ----------
